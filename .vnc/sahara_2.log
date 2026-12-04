@@ -1,0 +1,47 @@
+_XSERVTransmkdir: Owner of /tmp/.X11-unix should be set to root
+
+Xvnc TigerVNC 1.16.2 - built Aug  4 2026 18:20:23
+Copyright (C) 1999-2026 TigerVNC team and many others (see README.rst)
+See https://www.tigervnc.org for information on TigerVNC.
+Underlying X server release 12101024
+
+Could not find any render nodes
+Failed to initialize DRI3 extension
+
+Fri Nov 20 14:29:37 2026
+ vncext:      VNC extension running!
+ vncext:      Listening for VNC connections on all interface(s), port 16001
+ vncext:      Created VNC server for screen 0
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Multiple symbols for level 1/group 1 on key <FK23>
+>                   Using F23, ignoring XF86TouchpadOff
+> Warning:          Symbol map for key <FK23> redefined
+>                   Using last definition for conflicting fields
+> Warning:          Symbol map for key <FK24> redefined
+>                   Using last definition for conflicting fields
+Errors from xkbcomp are not fatal to the X server
+[mi] mieq: warning: overriding existing handler (nil) with 0x57d3d17d1590 for event 2
+[mi] mieq: warning: overriding existing handler (nil) with 0x57d3d17d1590 for event 3
+
+ERROR: openbox-xdg-autostart requires PyXDG to be installed
+
+Fri Nov 20 14:29:40 2026
+ Connections: Accepted: 127.0.0.1::36274
+ SConnection: Client needs protocol version 3.7
+ SConnection: Client requests security type None(1)
+ VNCSConnST:  Server default pixel format depth 24 (32bpp) little-endian rgb888
+ VNCSConnST:  Client pixel format depth 24 (32bpp) little-endian bgr888
+
+Fri Nov 20 14:29:45 2026
+ VNCSConnST:  Closing 127.0.0.1::36274: Clean disconnection
+ EncodeManager: Framebuffer updates: 52
+ EncodeManager:   Tight:
+ EncodeManager:     Solid: 94 rects, 868.535 kpixels
+ EncodeManager:            1.46875 KiB (1:2310.68 ratio)
+ EncodeManager:     Bitmap RLE: 5 rects, 3.12 kpixels
+ EncodeManager:                 178 B (1:70.4494 ratio)
+ EncodeManager:     Indexed RLE: 440 rects, 926.721 kpixels
+ EncodeManager:                  144.581 KiB (1:25.0735 ratio)
+ EncodeManager:   Total: 539 rects, 1.79838 Mpixels
+ EncodeManager:          146.224 KiB (1:48.0854 ratio)
+ Connections: Closed: 127.0.0.1::36274
