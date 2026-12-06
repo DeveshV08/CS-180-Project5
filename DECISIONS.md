@@ -1,6 +1,13 @@
 
 **DEVESH VARADA**
 
+**Extra Feature / Twist (Foxy's Jumpscare)**
+My twist is a third enemy, called Foxy, which appears in the third and final level. It is faster than the player and when it comes in contact with the player, it stuns the player for 3 seconds, after stunning the player, Foxy is locked in place for 10 seconds before being allowed to move again, so the player has 7 seconds after regaining control before Foxy begins to chase the player again. 
+My tests check:
+- Contact with Foxy immediately blocks the player’s movement.
+- A move is still blocked just before 3 seconds and succeeds at 3 seconds.
+- Foxy stays in place before 10 seconds has passed and can chase again at 10 seconds.
+
 
 **Decomposition**
 
@@ -20,15 +27,3 @@
 | 12 | Add a 'skip' button which skips an entire level when pressed | run + test |
 | 13 | Twist, third enemy chases (Foxy) appears in level 3, 'jumpscares' player when comes in contact with player,	detect when the jumpscare triggers. | Test + run |
 | 14 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. | Test + eyes + run |
-
-
-
-
-
-
-
-*Entry 1 - Grid + Player Rendering*
-- Prompt: Using the starter code provided, make a java swing maze game, create a character, make sure both render, nothing else for now
-- Result: REJECTED the first diff; it created three new files: "MazeSprite.java", "Maze.java", "CharacterSprite.java". It also rewrote a small chunk of "Main.java". Although the player character rendered successfully, the maze was a mess, it was split in two with no pathway connecting one part of the maze with another, the maze also had numerous dead-ends with no way for the character to escape a monster. Re-prompted: "Using the starter code provided, make a java swing maze game, create a character as well, make sure both render, nothing else for now. Make sure there are numerous paths so the character doesnt run into a dead end, and no part of the maze is unconnected with another". ACCEPTED the second diff. it created two new files: "Maze.java" and "Character.java", it rewrote "GamePanel.java" and "Main.java". The agent successfully rendered a correct grid maze and player character.
-- Verified By: ran "Main.java", the maze was split into two and there were multiple dead-ends. Agent reported success. After the second diff, I re-ran "Main.java" and I could see that both the player character and maze grid rendered correctly, there were no visible disconnections between two corridors.
-- Went wrong: Spec gap, my first prompt asked for a maze and a character that both rendered, it didnt specify that every corridor had to be reachable or that I wanted alternative escape routes. The agent incorrectly rendered the maze, I found two disconnected areas, Told it to make sure there are no dead-ends and no part of the maze is disconnected with another, it re-rendered the maze correctly, so I accepted the second diff.
