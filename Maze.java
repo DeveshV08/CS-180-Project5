@@ -67,6 +67,103 @@ class Maze {
     public static int wallS() { return S; }
     public static int wallW() { return W; }
 
+    // ---- Pathfinding helpers (BFS over open passages) ---------------------
+
+    private static final int[] DR = { -1, 0, 1, 0 };
+    private static final int[] DC = { 0, 1, 0, -1 };
+    private static final int[] WALL = { N, E, S, W };
+
+    // True if a step from (r,c) in direction index i is in-bounds and wall-free
+    private boolean canStep(int r, int c, int i) {
+        if (hasWall(r, c, WALL[i])) {
+            return false;
+        }
+        int nr = r + DR[i];
+        int nc = c + DC[i];
+        return nr >= 0 && nr < rows && nc >= 0 && nc < cols;
+    }
+
+    /*
+     * Returns a grid of shortest-path distances (in cells) from the source cell
+     * to every other cell, travelling only through open passages. Unreachable
+     * cells (should not happen in a connected maze) are given Integer.MAX_VALUE.
+     */
+    public int[][] distancesFrom(int sr, int sc) {
+        int[][] dist = new int[rows][cols];
+        for (int r = 0; r < rows; r++) {
+            java.util.Arrays.fill(dist[r], Integer.MAX_VALUE);
+        }
+        Deque<int[]> q = new ArrayDeque<>();
+        dist[sr][sc] = 0;
+        q.add(new int[] { sr, sc });
+        while (!q.isEmpty()) {
+            int[] cur = q.poll();
+            int r = cur[0];
+            int c = cur[1];
+            for (int i = 0; i < 4; i++) {
+                if (!canStep(r, c, i)) {
+                    continue;
+                }
+                int nr = r + DR[i];
+                int nc = c + DC[i];
+                if (dist[nr][nc] == Integer.MAX_VALUE) {
+                    dist[nr][nc] = dist[r][c] + 1;
+                    q.add(new int[] { nr, nc });
+                }
+            }
+        }
+        return dist;
+    }
+
+    /*
+     * Returns {row, col} of the cell that is furthest (by shortest path) from the
+     * given source. Used to spawn enemies as far from the player as possible.
+     */
+    public int[] furthestCellFrom(int sr, int sc) {
+        int[][] dist = distancesFrom(sr, sc);
+        int bestR = sr;
+        int bestC = sc;
+        int best = -1;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (dist[r][c] != Integer.MAX_VALUE && dist[r][c] > best) {
+                    best = dist[r][c];
+                    bestR = r;
+                    bestC = c;
+                }
+            }
+        }
+        return new int[] { bestR, bestC };
+    }
+
+    /*
+     * Returns the next cell {row, col} to step into from (fromR,fromC) to move one
+     * cell along a shortest path toward (toR,toC). If already at the target,
+     * returns the target itself.
+     */
+    public int[] nextStepToward(int fromR, int fromC, int toR, int toC) {
+        if (fromR == toR && fromC == toC) {
+            return new int[] { toR, toC };
+        }
+        // Distance field measured FROM the target, so we can descend toward it.
+        int[][] dist = distancesFrom(toR, toC);
+        int cur = dist[fromR][fromC];
+        if (cur == Integer.MAX_VALUE) {
+            return new int[] { fromR, fromC }; // unreachable; stay put
+        }
+        for (int i = 0; i < 4; i++) {
+            if (!canStep(fromR, fromC, i)) {
+                continue;
+            }
+            int nr = fromR + DR[i];
+            int nc = fromC + DC[i];
+            if (dist[nr][nc] == cur - 1) {
+                return new int[] { nr, nc };
+            }
+        }
+        return new int[] { fromR, fromC };
+    }
+
     // Carve a perfect maze (spanning tree) via randomized depth-first search
     private void carvePassages() {
         boolean[][] visited = new boolean[rows][cols];
