@@ -27,6 +27,8 @@ class GamePanel extends JPanel implements KeyListener {
     private final Enemy enemy;
     // Sprites drawn through the generic Sprite interface (kept for extensibility)
     private final ArrayList<Sprite> sprites;
+    // Button (top-left) that restarts the level, resetting everything to defaults
+    private JButton restartButton;
 
     // Padding (in pixels) kept around the maze inside the panel
     private static final int MARGIN = 20;
@@ -96,6 +98,14 @@ class GamePanel extends JPanel implements KeyListener {
         setFocusable(true);
         setBackground(color);
 
+        // Use no layout manager so the restart button can be pinned to the
+        // top-left corner over the maze (its bounds are set in doLayout()).
+        setLayout(null);
+        restartButton = new JButton("Restart");
+        restartButton.setFocusable(false); // keep keyboard focus on the panel
+        restartButton.addActionListener(e -> resetGame());
+        add(restartButton);
+
         // Handle keyboard input: arrow keys and WASD move the player one cell
         addKeyListener(this);
 
@@ -107,6 +117,42 @@ class GamePanel extends JPanel implements KeyListener {
 
         // Redraw on a fixed interval so the render loop is live
         new Timer(64, e -> repaint()).start();
+    }
+
+    /*
+     * Restores the level to its initial state: player and enemy back at spawn,
+     * all orbs and boosts re-scattered, counters and timers reset, and the win
+     * overlay cleared.
+     */
+    private void resetGame() {
+        charRow = PLAYER_START_ROW;
+        charCol = PLAYER_START_COL;
+        gameWon = false;
+        boostUntilMs = 0L;
+        orbsRemaining = ORB_COUNT;
+        for (int i = 0; i < ORB_COUNT; i++) {
+            orbAlive[i] = false;
+        }
+        for (int i = 0; i < BOOST_COUNT; i++) {
+            boostAlive[i] = false;
+        }
+        spawnEnemy();
+        spawnOrbs();
+        spawnBoosts();
+        repaint();
+        // Keep arrow keys working after the button steals focus on click
+        requestFocusInWindow();
+    }
+
+    @Override
+    public void doLayout() {
+        super.doLayout();
+        // Pin the restart button to the top-left corner over the maze
+        if (restartButton != null) {
+            int pad = 6;
+            Dimension pref = restartButton.getPreferredSize();
+            restartButton.setBounds(pad, pad, pref.width, pref.height);
+        }
     }
 
     /*
