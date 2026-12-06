@@ -9,10 +9,10 @@
 | 1 | Both Grid and player renders on screen | Eyes |
 | 2 | WASD / Arrow Key movement | Eyes + Test |
 | 3 | Collision (walls block) | Run + Test |
-| 4 | Enemy movement  + first enemy chases (Freddy Fazebear) + lose condition | Eyes + Run |
-| 5 | Yellow Orbs to be collected by Player | Eyes + Run |
+| 4 | Enemy movement  + first enemy chases (Freddy Fazebear) + lose condition | Eyes + Run + Test |
+| 5 | Yellow Orbs to be collected by Player | Eyes + Run + Test |
 | 6 | Implement a speed-boost power up that spawns randomly in the maze which gives a temporary speed boost to the player | eyes + run |
-| 7 | Victory condition (collect all orbs in each of the 3 levels) + restart | Run |
+| 7 | Victory condition (collect all orbs in each of the 3 levels) + restart | Run + Test |
 | 8 | Second enemy chases (Bonnie) appears in level 2, can go through walls | Test + eyes |
 | 9 | Title screen + status line | Eyes |
 | 10 | Levels 2 and 3 | test + run |
