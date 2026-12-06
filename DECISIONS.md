@@ -28,7 +28,7 @@ My tests check:
 | 13 | Twist, third enemy chases (Foxy) appears in level 3, 'jumpscares' player when comes in contact with player,	detect when the jumpscare triggers. | Test + run |
 | 14 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. | Test + eyes + run |
 
-Entry 1 - Grid + Player Rendering
+**Entry 1 - Grid + Player Rendering**
 
 Prompt: Using the starter code provided, make a java swing maze game, create a character, make sure both render, nothing else for now
 
