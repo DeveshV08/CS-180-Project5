@@ -36,7 +36,7 @@ class GamePanel extends JPanel implements KeyListener {
     // Image used for the first enemy
     private static final String ENEMY_IMAGE = "Freddy.jpg";
     // How often (milliseconds) the enemy takes one autonomous step
-    private static final int ENEMY_MOVE_MS = 350;
+    private static final int ENEMY_MOVE_MS = 500;
 
     // Cell where the character starts (top-left corner)
     private static final int PLAYER_START_ROW = 0;
@@ -73,6 +73,9 @@ class GamePanel extends JPanel implements KeyListener {
     // Wall-clock time (ms) until which the 2x speed boost is active (0 = none)
     private long boostUntilMs = 0L;
 
+    // True once all orbs are collected: the game freezes and a win message shows
+    private boolean gameWon = false;
+
     public GamePanel(Color color, Maze maze) {
         this.maze = maze;
         this.sprites = new ArrayList<>();
@@ -96,7 +99,7 @@ class GamePanel extends JPanel implements KeyListener {
         // Handle keyboard input: arrow keys and WASD move the player one cell
         addKeyListener(this);
 
-        // The enemy moves on its own, one cell every 350 ms, independent of input
+        // The enemy moves on its own, one cell every 500 ms, independent of input
         new Timer(ENEMY_MOVE_MS, e -> {
             stepEnemy();
             repaint();
@@ -217,6 +220,9 @@ class GamePanel extends JPanel implements KeyListener {
      * if a wall or a game-over contact occurs on the first).
      */
     private void movePlayer(int dr, int dc, int wallBit) {
+        if (gameWon) {
+            return; // game over: player is frozen
+        }
         int steps = isBoostActive() ? 2 : 1;
         for (int s = 0; s < steps; s++) {
             if (maze.hasWall(charRow, charCol, wallBit)) {
@@ -267,6 +273,9 @@ class GamePanel extends JPanel implements KeyListener {
             if (orbAlive[i] && orbRow[i] == charRow && orbCol[i] == charCol) {
                 orbAlive[i] = false;
                 orbsRemaining--;
+                if (orbsRemaining <= 0) {
+                    gameWon = true; // all orbs collected -> player wins, freeze
+                }
                 break; // only one orb per cell, so one pickup per step
             }
         }
@@ -286,6 +295,9 @@ class GamePanel extends JPanel implements KeyListener {
      * positions are reset to their spawn locations.
      */
     private void stepEnemy() {
+        if (gameWon) {
+            return; // game over: enemy is frozen
+        }
         int oldER = enemyRow;
         int oldEC = enemyCol;
 
@@ -387,6 +399,32 @@ class GamePanel extends JPanel implements KeyListener {
         drawBoosts(g2, cw, ch);
         drawOrbCounter(g2);
         drawBoostIndicator(g2);
+
+        if (gameWon) {
+            drawWinOverlay(g2);
+        }
+    }
+
+    /*
+     * Draws the centered win message over the (frozen) maze once all orbs have
+     * been collected. The maze, player, and enemy stay visible as the background.
+     */
+    private void drawWinOverlay(Graphics2D g2) {
+        String text = "Congrats! You have beaten the game";
+        g2.setFont(getFont().deriveFont(Font.BOLD, 36f));
+        FontMetrics fm = g2.getFontMetrics();
+        int textW = fm.stringWidth(text);
+        int textH = fm.getHeight();
+        int x = (getWidth() - textW) / 2;
+        int y = (getHeight() + textH) / 2 - fm.getDescent();
+        int pad = 18;
+
+        // Semi-transparent panel behind the text so it stays readable over the maze
+        g2.setColor(new Color(0, 0, 0, 180));
+        g2.fillRoundRect(x - pad, y - fm.getAscent() - pad,
+                textW + pad * 2, textH + pad * 2, 20, 20);
+        g2.setColor(Color.WHITE);
+        g2.drawString(text, x, y);
     }
 
     // Draw every speed boost that has not yet been collected, centered in its cell
