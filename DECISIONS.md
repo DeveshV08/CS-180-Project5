@@ -8,7 +8,18 @@
 | ----- | ----- | ----- |
 | 1 | Both Grid and player renders on screen | Eyes |
 | 2 | WASD / Arrow Key movement | Eyes + Test |
-| 3 | 
+| 3 | Collision (walls block) | Run + Test |
+| 4 | Enemy movement  + first enemy chases (Freddy Fazebear) + lose condition | Eyes + Run |
+| 5 | Yellow Orbs to be collected by Player | Eyes + Run |
+| 6 | Implement a speed-boost power up that spawns randomly in the maze which gives a temporary speed boost to the player | eyes + run |
+| 6 | Victory condition (collect all orbs in each of the 3 levels) + restart | Run |
+| 7 | Second enemy chases (Bonnie) appears in level 2, can go through walls | Test + eyes |
+| 8 | Title screen + status line | Eyes |
+| 9 | Levels 2 and 3 | test + run |
+| 10 | Animation for player and atleast one enemy + hit and pickup effects | eyes |
+| 11 | Twist, third enemy chases (Foxy) appears in level 3, 'jumpscares' player when comes in contact with player,	detect when the jumpscare triggers. | Test + run |
+| 12 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. | Test + eyes + run |
+
 
 
 
