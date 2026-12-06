@@ -36,7 +36,7 @@ class GamePanel extends JPanel implements KeyListener {
     // Image used for the first enemy
     private static final String ENEMY_IMAGE = "Freddy.jpg";
     // How often (milliseconds) the enemy takes one autonomous step
-    private static final int ENEMY_MOVE_MS = 250;
+    private static final int ENEMY_MOVE_MS = 350;
 
     // Cell where the character starts (top-left corner)
     private static final int PLAYER_START_ROW = 0;
@@ -58,7 +58,20 @@ class GamePanel extends JPanel implements KeyListener {
     private final int[] orbCol = new int[ORB_COUNT];
     private final boolean[] orbAlive = new boolean[ORB_COUNT];
     private final Orb orbSprite = new Orb();
-    private final java.util.Random rng = new java.util.Random(20260410L);
+    // Seeded from the clock so orb/boost placement differs on every run
+    private final java.util.Random rng = new java.util.Random(System.nanoTime());
+
+    // Number of speed-boost power-ups to scatter through the maze
+    private static final int BOOST_COUNT = 3;
+    // How long (milliseconds) a collected boost lasts
+    private static final long BOOST_DURATION_MS = 5000;
+    // Parallel arrays for the boost power-ups (one shared sprite renders them)
+    private final int[] boostRow = new int[BOOST_COUNT];
+    private final int[] boostCol = new int[BOOST_COUNT];
+    private final boolean[] boostAlive = new boolean[BOOST_COUNT];
+    private final SpeedBoost boostSprite = new SpeedBoost();
+    // Wall-clock time (ms) until which the 2x speed boost is active (0 = none)
+    private long boostUntilMs = 0L;
 
     public GamePanel(Color color, Maze maze) {
         this.maze = maze;
@@ -74,13 +87,16 @@ class GamePanel extends JPanel implements KeyListener {
         // Scatter the collectible orbs across the maze
         spawnOrbs();
 
+        // Place speed-boost power-ups on cells free of player/enemy/orb
+        spawnBoosts();
+
         setFocusable(true);
         setBackground(color);
 
         // Handle keyboard input: arrow keys and WASD move the player one cell
         addKeyListener(this);
 
-        // The enemy moves on its own, one cell every 250 ms, independent of input
+        // The enemy moves on its own, one cell every 350 ms, independent of input
         new Timer(ENEMY_MOVE_MS, e -> {
             stepEnemy();
             repaint();
@@ -142,24 +158,101 @@ class GamePanel extends JPanel implements KeyListener {
         this.orbsRemaining = n;
     }
 
+    /*
+     * True if the given cell is currently occupied by the player, the enemy, or
+     * a still-alive orb. Used so boosts never spawn on top of another sprite.
+     */
+    private boolean isCellOccupied(int r, int c) {
+        if (r == charRow && c == charCol) {
+            return true;
+        }
+        if (r == enemyRow && c == enemyCol) {
+            return true;
+        }
+        for (int i = 0; i < ORB_COUNT; i++) {
+            if (orbAlive[i] && orbRow[i] == r && orbCol[i] == c) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /*
+     * Places BOOST_COUNT speed-boost power-ups in randomly chosen, distinct
+     * in-bounds cells that are not occupied by the player, enemy, or any orb.
+     * Cells are the grid squares inside the maze (walls live on edges between
+     * cells), so every valid (row, col) is guaranteed inside the maze and never
+     * inside a wall.
+     */
+    private void spawnBoosts() {
+        int rows = maze.getRows();
+        int cols = maze.getCols();
+        java.util.List<int[]> free = new java.util.ArrayList<>();
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (!isCellOccupied(r, c)) {
+                    free.add(new int[] { r, c });
+                }
+            }
+        }
+        java.util.Collections.shuffle(free, rng);
+        int n = Math.min(BOOST_COUNT, free.size());
+        for (int i = 0; i < BOOST_COUNT; i++) {
+            if (i < n) {
+                boostRow[i] = free.get(i)[0];
+                boostCol[i] = free.get(i)[1];
+                boostAlive[i] = true;
+            } else {
+                boostAlive[i] = false; // not enough free cells
+            }
+        }
+    }
+
     // ---- Keyboard input (KeyListener) -------------------------------------
 
     /*
-     * Moves the character one cell in the requested direction, but only if
-     * there is no wall blocking that edge. A single cell step per key press.
+     * Moves the character in the requested direction, one cell per step, but only
+     * if no wall blocks an edge. Normally one cell per key press; while a speed
+     * boost is active the player moves up to two cells (the second step is skipped
+     * if a wall or a game-over contact occurs on the first).
      */
     private void movePlayer(int dr, int dc, int wallBit) {
-        if (maze.hasWall(charRow, charCol, wallBit)) {
-            return; // wall blocks this direction
+        int steps = isBoostActive() ? 2 : 1;
+        for (int s = 0; s < steps; s++) {
+            if (maze.hasWall(charRow, charCol, wallBit)) {
+                break; // wall blocks this direction; stop stepping
+            }
+            charRow += dr;
+            charCol += dc;
+            // Only the player picks up orbs and boosts (the enemy does not)
+            collectOrbs();
+            collectBoost();
+            // Contact with the enemy ends the game and resets positions
+            if (enemyRow == charRow && enemyCol == charCol) {
+                resetPositions();
+                break;
+            }
         }
-        charRow += dr;
-        charCol += dc;
-        // Only the player picks up orbs (the enemy does not)
-        collectOrbs();
-        // The player may step onto the enemy's cell (the enemy moves on its own
-        // timer), so check contact here too.
-        checkContact();
         repaint();
+    }
+
+    // True while the 2x speed boost is still within its active time window
+    private boolean isBoostActive() {
+        return System.currentTimeMillis() < boostUntilMs;
+    }
+
+    /*
+     * If the player is standing on an alive speed boost, consume it and start a
+     * fresh BOOST_DURATION_MS window (re-picking up simply refreshes the timer).
+     */
+    private void collectBoost() {
+        for (int i = 0; i < BOOST_COUNT; i++) {
+            if (boostAlive[i] && boostRow[i] == charRow && boostCol[i] == charCol) {
+                boostAlive[i] = false;
+                boostUntilMs = System.currentTimeMillis() + BOOST_DURATION_MS;
+                break; // at most one boost per cell
+            }
+        }
     }
 
     /*
@@ -291,7 +384,44 @@ class GamePanel extends JPanel implements KeyListener {
         enemy.draw(g2, ex, ey, getWidth(), getHeight());
 
         drawOrbs(g2, cw, ch);
+        drawBoosts(g2, cw, ch);
         drawOrbCounter(g2);
+        drawBoostIndicator(g2);
+    }
+
+    // Draw every speed boost that has not yet been collected, centered in its cell
+    private void drawBoosts(Graphics2D g2, int cw, int ch) {
+        boostSprite.setCellSize(cw - WALL_STROKE, ch - WALL_STROKE);
+        for (int i = 0; i < BOOST_COUNT; i++) {
+            if (!boostAlive[i]) {
+                continue;
+            }
+            double bx = MARGIN + boostCol[i] * cw + cw / 2.0;
+            double by = MARGIN + boostRow[i] * ch + ch / 2.0;
+            boostSprite.draw(g2, bx, by, getWidth(), getHeight());
+        }
+    }
+
+    // Show an active-boost indicator (with remaining seconds) under the counter
+    private void drawBoostIndicator(Graphics2D g2) {
+        long remaining = boostUntilMs - System.currentTimeMillis();
+        if (remaining <= 0) {
+            return; // boost not active
+        }
+        String text = "BOOST 2x  " + String.format("%.1fs", remaining / 1000.0);
+        g2.setFont(getFont().deriveFont(Font.BOLD, 18f));
+        FontMetrics fm = g2.getFontMetrics();
+        int textW = fm.stringWidth(text);
+        int pad = 8;
+        int boxW = textW + pad * 2;
+        int boxH = fm.getHeight() + pad;
+        int boxX = getWidth() - boxW - 10;
+        int boxY = 10 + fm.getHeight() + 30; // below the orb counter box
+
+        g2.setColor(new Color(0, 60, 160, 200));
+        g2.fillRoundRect(boxX, boxY, boxW, boxH, 12, 12);
+        g2.setColor(Color.WHITE);
+        g2.drawString(text, boxX + pad, boxY + pad + fm.getAscent());
     }
 
     // Draw every orb that has not yet been collected, centered in its cell
