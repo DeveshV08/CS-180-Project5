@@ -17,8 +17,9 @@
 | 9 | Title screen + status line | Eyes |
 | 10 | Levels 2 and 3 | test + run |
 | 11 | Animation for player and atleast one enemy + hit and pickup effects | eyes |
-| 12 | Twist, third enemy chases (Foxy) appears in level 3, 'jumpscares' player when comes in contact with player,	detect when the jumpscare triggers. | Test + run |
-| 13 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. | Test + eyes + run |
+| 12 | Add a 'skip' button which skips an entire level when pressed | run + test |
+| 13 | Twist, third enemy chases (Foxy) appears in level 3, 'jumpscares' player when comes in contact with player,	detect when the jumpscare triggers. | Test + run |
+| 14 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. | Test + eyes + run |
 
 
 
