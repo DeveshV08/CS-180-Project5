@@ -71,6 +71,6 @@ Prompt: The player wins when all of the orbs have been collected, after this hap
 
 Result: ACCEPTED the first diff; Modified "GamePanel.java" to continously check whether there are any remaining orbs, when the number of orbs is 0 it freezes both the enemy and the player and shows a win overlay. It also added a restart button which resets all entities to default for the level.
 
-Verified By: ran "Main.java" and watched the window. After I collected all of the yellow orbs, the game froze and a win overlay appeared with the text "Congrats! You have beaten the game". The restart button appeared in the top left which when clicked at any time restarted the level, the player and enemy went back to their original cell and all the yellow orbs and power-ups were randomly placed in the maze.
+Verified By: ran "Main.java" and watched the window. After I collected all of the yellow orbs, the game froze (both the player and enemy froze) and a win overlay appeared with the text "Congrats! You have beaten the game". The restart button is in the top left which when clicked at any time restarted the level, the player and enemy went back to their original cell and all the yellow orbs and power-ups were randomly placed in the maze.
 
 Went Wrong: Nothing.
