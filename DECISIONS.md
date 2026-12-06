@@ -55,11 +55,11 @@ Went Wrong: Nothing.
 
 **Entry 3 - Enemy Movement + first enemy chases (Freddy Fazebear) + lose condition**
 
-Prompt: Use Freddy.jpg as the sprite for the first enemy, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. it always spawns at the furthest cell from the player and it moves one cell at a time, when it comes in contact with the player sprite, the game ends, for the time being just reset the player and enemy positions to signify game over. The enemy moves on its own, and it moves on every 0.25 second interval.
+Prompt: Use Freddy.jpg as the sprite for the first enemy, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. it always spawns at the furthest cell from the player and it moves one cell at a time, when it comes in contact with the player sprite, the game ends, for the time being just reset the player and enemy positions to signify game over. The enemy moves on its own, and it moves on every 0.35 second interval.
 
 Result: ACCEPTED the first diff; Created a new file "Enemy.java" which holds the sprite for the first enemy. Modified "Maze.java" to add enemy pathfinding (BFS pathfinding) so the enemy always takes the shortest route to the player. Changed "GamePanel.java" to add the enemy and to spawn it at the furthest cell from the player, also added automatic loss detection which checks if the player sprite comes in contact with the enemy sprite.
 
-Verified By: ran "Main.java" and watched the window, the enemy sprite spawned on the furthest cell from the player and moved one cell at a time on every 0.25 second interval irrespective of the player sprite's movement. When the player sprite came in contact with the enemy sprite, the game ended (which reset the player and enemy positions for the time being).
+Verified By: ran "Main.java" and watched the window, the enemy sprite spawned on the furthest cell from the player and moved one cell at a time on every 0.35 second interval irrespective of the player sprite's movement. When the player sprite came in contact with the enemy sprite, the game ended (which reset the player and enemy positions for the time being).
 
 Went Wrong: Nothing.
 
