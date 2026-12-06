@@ -1,4 +1,6 @@
 import java.awt.*;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.util.ArrayList;
 import javax.swing.*;
 
@@ -15,7 +17,7 @@ import javax.swing.*;
  * @author Purdue CS
  * @version April 10, 2026
  */
-class GamePanel extends JPanel {
+class GamePanel extends JPanel implements KeyListener {
 
     // The maze layout to render
     private final Maze maze;
@@ -42,8 +44,60 @@ class GamePanel extends JPanel {
         setFocusable(true);
         setBackground(color);
 
+        // Handle keyboard input: arrow keys and WASD move the player one cell
+        addKeyListener(this);
+
         // Redraw on a fixed interval so the render loop is live
         new Timer(64, e -> repaint()).start();
+    }
+
+    // ---- Keyboard input (KeyListener) -------------------------------------
+
+    /*
+     * Moves the character one cell in the requested direction, but only if
+     * there is no wall blocking that edge. A single cell step per key press.
+     */
+    private void movePlayer(int dr, int dc, int wallBit) {
+        if (maze.hasWall(charRow, charCol, wallBit)) {
+            return; // wall blocks this direction
+        }
+        charRow += dr;
+        charCol += dc;
+        repaint();
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+        switch (e.getKeyCode()) {
+            case KeyEvent.VK_UP:
+            case KeyEvent.VK_W:
+                movePlayer(-1, 0, Maze.wallN());
+                break;
+            case KeyEvent.VK_DOWN:
+            case KeyEvent.VK_S:
+                movePlayer(1, 0, Maze.wallS());
+                break;
+            case KeyEvent.VK_LEFT:
+            case KeyEvent.VK_A:
+                movePlayer(0, -1, Maze.wallW());
+                break;
+            case KeyEvent.VK_RIGHT:
+            case KeyEvent.VK_D:
+                movePlayer(0, 1, Maze.wallE());
+                break;
+            default:
+                break; // ignore other keys
+        }
+    }
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+        // Not needed for one-cell-per-press movement
+    }
+
+    @Override
+    public void keyTyped(KeyEvent e) {
+        // Not needed for one-cell-per-press movement
     }
 
     // Method to add sprites to the game panel

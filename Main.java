@@ -45,6 +45,8 @@ public class Main {
             frame.setLocationRelativeTo(null);
             frame.add(panel);
             frame.setVisible(true);
+            // Ensure the panel has keyboard focus so KeyListener events register
+            panel.requestFocusInWindow();
         });
     }
 }
