@@ -37,3 +37,27 @@ Result: REJECTED the first diff; it created three new files: "MazeSprite.java", 
 Verified By: ran "Main.java", the maze was split into two and there were multiple dead-ends. Agent reported success. After the second diff, I re-ran "Main.java" and I could see that both the player character and maze grid rendered correctly, there were no visible disconnections between two corridors.
 
 Went wrong: Spec gap, my first prompt asked for a maze and a character that both rendered, it didnt specify that every corridor had to be reachable or that I wanted alternative escape routes. The agent incorrectly rendered the maze, I found two disconnected areas, Told it to make sure there are no dead-ends and no part of the maze is disconnected with another, it re-rendered the maze correctly, so I accepted the second diff.
+
+
+**Entry 2 - WASD / Arrow Key movement**
+
+Prompt: Add a KeyListener so the arrow keys and WASD move the player sprite one cell per press.
+
+Result: ACCEPTED the first diff; It modified the file "GamePanel.java" to implement KeyListener. It also correctly implemented "requestFocusInWindow()" so the KeyListener reliably receives events (KeyListener only fires when the component holds keyboard focus). 
+
+Verified By: ran "Main.java", pressed the arrow keys and WASD and watched the window, the player sprite correctly responded to the respective key presses.
+
+Went Wrong: Nothing.
+
+
+**Entry 3 - Enemy Movement + first enemy chases (Freddy Fazebear) + lose condition**
+
+Prompt: Use Freddy.jpg as the sprite for the first enemy, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. it always spawns at the furthest cell from the player and it moves one cell at a time, when it comes in contact with the player sprite, the game ends, for the time being just reset the player and enemy positions to signify game over. The enemy moves on its own, and it moves on every 0.25 second interval.
+
+Result: ACCEPTED the first diff; Created a new file "Enemy.java" which holds the sprite for the first enemy. Modified "Maze.java" to add enemy pathfinding (BFS pathfinding) so the enemy always takes the shortest route to the player. Changed "GamePanel.java" to add the enemy and to spawn it at the furthest cell from the player, also added automatic loss detection which checks if the player sprite comes in contact with the enemy sprite.
+
+Verified By: ran "Main.java" and watched the window, the enemy sprite spawned on the furthest cell from the player and moved one cell at a time on every 0.25 second interval irrespective of the player sprite's movement. When the player sprite came in contact with the enemy sprite, the game ended (which reset the player and enemy positions for the time being).
+
+Went Wrong: Nothing.
+
+
