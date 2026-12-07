@@ -23,11 +23,20 @@ class Enemy implements Sprite {
     // Pixel size of one maze cell, used to aspect-fit the image inside it
     private int cellW;
     private int cellH;
-    // The enemy image loaded from disk
+    // The enemy image loaded from disk (kept at full resolution only as the
+    // source for a one-time downscale; it is never scaled directly per frame).
     private final BufferedImage image;
     // Rotation (degrees, clockwise) applied about the cell center so the sprite
     // turns to face its direction of travel (0 = upright / facing up).
     private double facing;
+    // Cached cell-sized, aspect-fit bitmap built ONCE per cell size and blitted
+    // 1:1 on every repaint. Caching avoids re-scaling the huge source image
+    // (e.g. a 4096x4096 PNG) ~15x/second, which caused heap exhaustion.
+    private BufferedImage fit;
+    // The cell size the cached fit bitmap was built for (invalidates the cache
+    // when the live cell dimensions change).
+    private int fitCellW = -1;
+    private int fitCellH = -1;
 
     // Set the facing angle in degrees; 0 keeps the image upright (facing up).
     public void setFacing(double degrees) {
@@ -63,32 +72,55 @@ class Enemy implements Sprite {
             return;
         }
 
-        // Fit the image inside the cell box while keeping its aspect ratio
-        int imgW = image.getWidth();
-        int imgH = image.getHeight();
-        double scale = Math.min((double) cellW / imgW, (double) cellH / imgH);
-        int drawW = (int) Math.round(imgW * scale);
-        int drawH = (int) Math.round(imgH * scale);
+        // Ensure the cached cell-sized bitmap exists for the current cell size.
+        // This downscale happens once per (re)size, NOT once per repaint, so the
+        // huge source image is never scaled on the render loop.
+        ensureFit();
 
-        // Center the drawn image on the cell center
+        // Center the cached bitmap on the cell center and blit it 1:1 (or rotated).
+        int drawW = fit.getWidth();
+        int drawH = fit.getHeight();
         int drawX = (int) Math.round(this.x - drawW / 2.0);
         int drawY = (int) Math.round(this.y - drawH / 2.0);
 
-        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-                RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        g.setRenderingHint(RenderingHints.KEY_RENDERING,
-                RenderingHints.VALUE_RENDER_QUALITY);
-
-        // Rotate about the cell center so the sprite turns to face its travel
-        // direction. Only transform when a non-upright angle is set.
         if (facing != 0.0) {
             java.awt.geom.AffineTransform old = g.getTransform();
             g.rotate(Math.toRadians(facing), this.x, this.y);
-            g.drawImage(image, drawX, drawY, drawW, drawH, null);
+            g.drawImage(fit, drawX, drawY, null);
             g.setTransform(old);
         } else {
-            g.drawImage(image, drawX, drawY, drawW, drawH, null);
+            g.drawImage(fit, drawX, drawY, null);
         }
+    }
+
+    /*
+     * Builds (or rebuilds) the cached cell-sized, aspect-fit bitmap. It performs
+     * the single expensive scale from the full-resolution source here, then the
+     * result is blitted cheaply on every draw() until the cell size changes.
+     */
+    private void ensureFit() {
+        if (fit != null && fitCellW == cellW && fitCellH == cellH) {
+            return; // cache is valid for the current cell size
+        }
+
+        int imgW = image.getWidth();
+        int imgH = image.getHeight();
+        double scale = Math.min((double) cellW / imgW, (double) cellH / imgH);
+        int fitW = Math.max(1, (int) Math.round(imgW * scale));
+        int fitH = Math.max(1, (int) Math.round(imgH * scale));
+
+        BufferedImage scaled = new BufferedImage(fitW, fitH, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D sg = scaled.createGraphics();
+        sg.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        sg.setRenderingHint(RenderingHints.KEY_RENDERING,
+                RenderingHints.VALUE_RENDER_QUALITY);
+        sg.drawImage(image, 0, 0, fitW, fitH, null);
+        sg.dispose();
+
+        this.fit = scaled;
+        this.fitCellW = cellW;
+        this.fitCellH = cellH;
     }
 
     @Override
