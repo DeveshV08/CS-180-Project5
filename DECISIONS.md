@@ -19,7 +19,7 @@ My tests check:
 | 4 | Enemy movement  + first enemy chases (Freddy Fazebear) + lose condition | Eyes + Run + Test |
 | 5 | Yellow Orbs to be collected by Player | Eyes + Run + Test |
 | 6 | Implement a speed-boost power up that spawns randomly in the maze which gives a temporary speed boost to the player | eyes + run |
-| 7 | Victory condition (collect all orbs in each of the 3 levels) + restart | Run + Test |
+| 7 | Victory condition (collect all orbs) + restart | Run + Test |
 | 8 | Second enemy chases (Bonnie) appears in level 2, can go through walls | Test + eyes |
 | 9 | Title screen + status line | Eyes |
 | 10 | Levels 2 and 3 | test + run |
@@ -55,16 +55,22 @@ Went Wrong: Nothing.
 
 **Entry 3 - Enemy Movement + first enemy chases (Freddy Fazebear) + lose condition**
 
-Prompt: Use Freddy.jpg as the sprite for the first enemy, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. it always spawns at the furthest cell from the player and it moves one cell at a time, when it comes in contact with the player sprite, the game ends, for the time being just reset the player and enemy positions to signify game over. The enemy moves on its own, and it moves on every 0.35 second interval.
+Prompt: Use Freddy.jpg as the sprite for the first enemy, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. it always spawns at the furthest cell from the player and it moves one cell at a time, when it comes in contact with the player sprite, the game ends, for the time being just reset the player and enemy positions to signify game over. The enemy moves on its own, and it moves on every 0.5 second interval.
 
 Result: ACCEPTED the first diff; Created a new file "Enemy.java" which holds the sprite for the first enemy. Modified "Maze.java" to add enemy pathfinding (BFS pathfinding) so the enemy always takes the shortest route to the player. Changed "GamePanel.java" to add the enemy and to spawn it at the furthest cell from the player, also added automatic loss detection which checks if the player sprite comes in contact with the enemy sprite.
 
-Verified By: ran "Main.java" and watched the window, the enemy sprite spawned on the furthest cell from the player and moved one cell at a time on every 0.35 second interval irrespective of the player sprite's movement. When the player sprite came in contact with the enemy sprite, the game ended (which reset the player and enemy positions for the time being).
+Verified By: ran "Main.java" and watched the window, the enemy sprite spawned on the furthest cell from the player and moved one cell at a time on every 0.5 second interval irrespective of the player sprite's movement. When the player sprite came in contact with the enemy sprite, the game ended (which reset the player and enemy positions for the time being).
 
 Went Wrong: Nothing.
 
 
 
+**Entry 4 - Victory condition (collect all orbs) + restart**
 
+Prompt: The player wins when all of the orbs have been collected, after this happens the game stops and the text "Congrats! You have beaten the game" pops up on screen with the maze as the background, all of the enemies and the player freezes. Add a restart button on the top left which when clicked on restarts the level completely, everything goes back to default
 
+Result: ACCEPTED the first diff; Modified "GamePanel.java" to continously check whether there are any remaining orbs, when the number of orbs is 0 it freezes both the enemy and the player and shows a win overlay. It also added a restart button which resets all entities to default for the level.
 
+Verified By: ran "Main.java" and watched the window. After I collected all of the yellow orbs, the game froze (both the player and enemy froze) and a win overlay appeared with the text "Congrats! You have beaten the game". The restart button is in the top left which when clicked at any time restarted the level, the player and enemy went back to their original cell and all the yellow orbs and power-ups were randomly placed in the maze.
+
+Went Wrong: Nothing.
