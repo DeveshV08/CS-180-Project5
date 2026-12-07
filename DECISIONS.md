@@ -74,3 +74,20 @@ Result: ACCEPTED the first diff; Modified "GamePanel.java" to continously check 
 Verified By: ran "Main.java" and watched the window. After I collected all of the yellow orbs, the game froze (both the player and enemy froze) and a win overlay appeared with the text "Congrats! You have beaten the game". The restart button is in the top left which when clicked at any time restarted the level, the player and enemy went back to their original cell and all the yellow orbs and power-ups were randomly placed in the maze.
 
 Went Wrong: Nothing.
+
+
+
+**Entry 5 - Second enemy chases (Bonnie) appears in level 2, can go through walls**
+
+Prompt: After the player collects all of the orbs in level 1, they progress through to level 2, only after they collect all of the orbs in level 2 they win the game, level 2 keeps the same layout as level 1 but the orbs and powerup placements stay randomized, From level 2 onwards there is a second enemy which uses Bonnie.png as its sprite, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. Bonnie is the only enemy that can go through walls , but it cannot leave the maze confinements. it moves one cell at a time on every 1 second intervals, when any of the enemy's sprite comes in contact with the player's sprite, the game resets to level 1.
+
+Result: ACCEPTED the first diff; It modified "GamePanel.java" to add a second level and make it the final level (for now), it also added the level number to the top right of the screen. It reused the existing "Enemy" sprite class to implement the second enemy (Bonnie), It made it so that any contact with any of the enemies sprite's sends the player all the way back to level 1.
+
+Verified By: ran "Main.java" and watched the window, upon reaching the second level, Bonnie spawns in the top right of the maze and starts chasing the player. When I stood on the opposite side of a wall from Bonnie, it phased through the wall in an attempt to catch me. Freddy and Bonnie each sent me back to the start of level 1 when they caught me.
+
+Went Wrong: Nothing
+
+
+
+
+
