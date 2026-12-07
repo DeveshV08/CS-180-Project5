@@ -23,7 +23,7 @@ My tests check:
 | 8 | Second enemy chases (Bonnie) appears in level 2, can go through walls | Test + eyes |
 | 9 | Title screen + status line | Eyes |
 | 10 | Levels 2 and 3 | test + run |
-| 11 | Animation for player and atleast one enemy + hit and pickup effects | eyes |
+| 11 | Animation for player and atleast one enemy + hit effect | eyes |
 | 12 | Add a 'skip' button which skips an entire level when pressed | run + test |
 | 13 | Twist, third enemy chases (Foxy) appears in level 3, 'jumpscares' player when comes in contact with player,	detect when the jumpscare triggers. | Test + run |
 | 14 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. | Test + eyes + run |
@@ -89,5 +89,13 @@ Went Wrong: Nothing
 
 
 
+**Entry 6 - Animation for player and at least one enemy + hit effect**
 
+Prompt: Now add animation to the player and both enemies, the sprites of the player and both enemies turn to face the direction of travel. When Freddy catches the player, play "FreddyJumpscare.gif" in place of the current sprite and shrink the animation to fit the size of the cell. For Bonnie, play "BonnieJumpscare.gif" in place of the current sprite and shrink the animation to fit the size of the cell.
+
+Result: ACCEPTED the first diff; It modified "GamePanel.java" so each sprite tracks a facing direction/angle, each sprite changes the direction it currently faces accordingly. When the player comes in contact with an enemy sprite, the enemy's respective "jumpscare" animation plays, shrunk to fit the size of the cell (either FreddyJumpscare.gif or BonnieJumpscare.gif).
+
+Verified By: ran "Main.java" and watched the window, the player and both animatronics turn to face their direction of travel. When the player sprite comes in contact with an enemy's sprite, the respective jumpscare animation plays only for that enemy (Freddy’s GIF played when he caught me, and Bonnie’s GIF played when he caught me), followed by the loss of a life.
+
+Went Wrong: Nothing.
 
