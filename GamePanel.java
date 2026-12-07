@@ -25,6 +25,8 @@ class GamePanel extends JPanel implements KeyListener {
     private final Character character;
     // The enemy sprite (draws Freddy.jpg, chases the player)
     private final Enemy enemy;
+    // Second enemy sprite (draws Bonnie.png), active from level 2; can pass walls
+    private final Enemy bonnie;
     // Sprites drawn through the generic Sprite interface (kept for extensibility)
     private final ArrayList<Sprite> sprites;
     // Button (top-left) that restarts the level, resetting everything to defaults
@@ -39,6 +41,19 @@ class GamePanel extends JPanel implements KeyListener {
     private static final String ENEMY_IMAGE = "Freddy.jpg";
     // How often (milliseconds) the enemy takes one autonomous step
     private static final int ENEMY_MOVE_MS = 500;
+    // Image used for the second enemy (Bonnie), active from level 2 onward
+    private static final String BONNIE_IMAGE = "Bonnie.png";
+    // How often (milliseconds) Bonnie takes one autonomous wall-phasing step
+    private static final int BONNIE_MOVE_MS = 1000;
+
+    // Number of levels; winning the final level ends the game
+    private static final int FINAL_LEVEL = 2;
+    // The level currently being played (1-indexed)
+    private int level = 1;
+    // Current cell of Bonnie and whether it is on the board this level
+    private int bonnieRow = 0;
+    private int bonnieCol = 0;
+    private boolean bonnieActive = false;
 
     // Cell where the character starts (top-left corner)
     private static final int PLAYER_START_ROW = 0;
@@ -85,6 +100,8 @@ class GamePanel extends JPanel implements KeyListener {
         this.sprites.add(this.character);
         this.enemy = new Enemy(ENEMY_IMAGE);
         this.sprites.add(this.enemy);
+        this.bonnie = new Enemy(BONNIE_IMAGE);
+        this.sprites.add(this.bonnie);
 
         // Enemy always spawns at the cell furthest from the player
         spawnEnemy();
@@ -115,6 +132,12 @@ class GamePanel extends JPanel implements KeyListener {
             repaint();
         }).start();
 
+        // Bonnie moves on its own, one wall-phasing cell every 750 ms (level 2+)
+        new Timer(BONNIE_MOVE_MS, e -> {
+            stepBonnie();
+            repaint();
+        }).start();
+
         // Redraw on a fixed interval so the render loop is live
         new Timer(64, e -> repaint()).start();
     }
@@ -125,23 +148,27 @@ class GamePanel extends JPanel implements KeyListener {
      * overlay cleared.
      */
     private void resetGame() {
-        charRow = PLAYER_START_ROW;
-        charCol = PLAYER_START_COL;
-        gameWon = false;
-        boostUntilMs = 0L;
-        orbsRemaining = ORB_COUNT;
-        for (int i = 0; i < ORB_COUNT; i++) {
-            orbAlive[i] = false;
-        }
-        for (int i = 0; i < BOOST_COUNT; i++) {
-            boostAlive[i] = false;
-        }
-        spawnEnemy();
-        spawnOrbs();
-        spawnBoosts();
-        repaint();
+        // Restart the whole game from level 1 (same maze, re-scattered items)
+        startLevel(1);
         // Keep arrow keys working after the button steals focus on click
         requestFocusInWindow();
+    }
+
+    /*
+     * Pressing K skips the current level: it advances to the next one, or, if the
+     * player is already on the final level, shows the victory screen. No-op once
+     * the game has been won (everything is frozen).
+     */
+    private void skipLevel() {
+        if (gameWon) {
+            return;
+        }
+        if (level < FINAL_LEVEL) {
+            startLevel(level + 1);
+        } else {
+            gameWon = true; // on the last level -> show the victory screen
+        }
+        repaint();
     }
 
     @Override
@@ -165,11 +192,90 @@ class GamePanel extends JPanel implements KeyListener {
         this.enemyCol = far[1];
     }
 
-    // Reset positions to signal "game over" for now
-    private void resetPositions() {
+    /*
+     * Places Bonnie at the top-right corner cell (in bounds; walls are edges, so
+     * every cell is valid floor). Bonnie only appears from level 2 onward.
+     */
+    private void spawnBonnie() {
+        this.bonnieRow = 0;
+        this.bonnieCol = maze.getCols() - 1;
+    }
+
+    /*
+     * Sets up a fresh play of the given level: same maze layout, but the player,
+     * enemy, and all orbs/boosts are reset and re-scattered. Bonnie joins from
+     * level 2 onward. The win overlay is cleared.
+     */
+    private void startLevel(int lvl) {
+        this.level = lvl;
         charRow = PLAYER_START_ROW;
         charCol = PLAYER_START_COL;
+        gameWon = false;
+        boostUntilMs = 0L;
+        orbsRemaining = ORB_COUNT;
+        for (int i = 0; i < ORB_COUNT; i++) {
+            orbAlive[i] = false;
+        }
+        for (int i = 0; i < BOOST_COUNT; i++) {
+            boostAlive[i] = false;
+        }
         spawnEnemy();
+        // Place Bonnie (level 2+) before spawns so boosts avoid its cell too
+        bonnieActive = (lvl >= 2);
+        if (bonnieActive) {
+            spawnBonnie();
+        }
+        spawnOrbs();
+        spawnBoosts();
+        repaint();
+    }
+
+    // Contact with any enemy ends the game and resets everything to level 1
+    private void resetPositions() {
+        startLevel(1);
+    }
+
+    /*
+     * Moves Bonnie one cell toward the player. Unlike Freddy, Bonnie ignores the
+     * maze walls (it phases through them) but is confined to the maze bounds: it
+     * only steps to an adjacent cell that stays inside the grid.
+     */
+    private void stepBonnie() {
+        if (!bonnieActive || gameWon) {
+            return;
+        }
+        int rows = maze.getRows();
+        int cols = maze.getCols();
+        int dr = Integer.compare(charRow, bonnieRow);
+        int dc = Integer.compare(charCol, bonnieCol);
+        // Chase greedily along the axis with the larger remaining distance.
+        if (Math.abs(charRow - bonnieRow) >= Math.abs(charCol - bonnieCol)) {
+            if (!bonnieStep(dr, 0, rows, cols)) {
+                bonnieStep(0, dc, rows, cols);
+            }
+        } else {
+            if (!bonnieStep(0, dc, rows, cols)) {
+                bonnieStep(dr, 0, rows, cols);
+            }
+        }
+        if (bonnieRow == charRow && bonnieCol == charCol) {
+            resetPositions(); // Bonnie caught the player -> back to level 1
+        }
+    }
+
+    // Try to move Bonnie by (dr, dc); returns false if that leaves the maze.
+    private boolean bonnieStep(int dr, int dc, int rows, int cols) {
+        if (dr == 0 && dc == 0) {
+            return false;
+        }
+        int nr = bonnieRow + dr;
+        int nc = bonnieCol + dc;
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
+            return false; // cannot leave the maze confinement
+        }
+        bonnieRow = nr;
+        bonnieCol = nc;
+        return true;
     }
 
     /*
@@ -216,6 +322,9 @@ class GamePanel extends JPanel implements KeyListener {
             return true;
         }
         if (r == enemyRow && c == enemyCol) {
+            return true;
+        }
+        if (bonnieActive && r == bonnieRow && c == bonnieCol) {
             return true;
         }
         for (int i = 0; i < ORB_COUNT; i++) {
@@ -270,6 +379,7 @@ class GamePanel extends JPanel implements KeyListener {
             return; // game over: player is frozen
         }
         int steps = isBoostActive() ? 2 : 1;
+        int levelAtStart = level;
         for (int s = 0; s < steps; s++) {
             if (maze.hasWall(charRow, charCol, wallBit)) {
                 break; // wall blocks this direction; stop stepping
@@ -279,8 +389,13 @@ class GamePanel extends JPanel implements KeyListener {
             // Only the player picks up orbs and boosts (the enemy does not)
             collectOrbs();
             collectBoost();
-            // Contact with the enemy ends the game and resets positions
-            if (enemyRow == charRow && enemyCol == charCol) {
+            // A level change or win repositioned the player; stop this keypress
+            if (gameWon || level != levelAtStart) {
+                break;
+            }
+            // Contact with an enemy ends the game and resets to level 1
+            if ((enemyRow == charRow && enemyCol == charCol)
+                    || (bonnieActive && bonnieRow == charRow && bonnieCol == charCol)) {
                 resetPositions();
                 break;
             }
@@ -320,7 +435,11 @@ class GamePanel extends JPanel implements KeyListener {
                 orbAlive[i] = false;
                 orbsRemaining--;
                 if (orbsRemaining <= 0) {
-                    gameWon = true; // all orbs collected -> player wins, freeze
+                    if (level < FINAL_LEVEL) {
+                        startLevel(level + 1); // clear this level -> next level
+                    } else {
+                        gameWon = true; // final level cleared -> win, freeze
+                    }
                 }
                 break; // only one orb per cell, so one pickup per step
             }
@@ -379,6 +498,9 @@ class GamePanel extends JPanel implements KeyListener {
             case KeyEvent.VK_RIGHT:
             case KeyEvent.VK_D:
                 movePlayer(0, 1, Maze.wallE());
+                break;
+            case KeyEvent.VK_K:
+                skipLevel();
                 break;
             default:
                 break; // ignore other keys
@@ -440,6 +562,14 @@ class GamePanel extends JPanel implements KeyListener {
         int fitH = ch - WALL_STROKE;
         enemy.setCellSize(fitW, fitH);
         enemy.draw(g2, ex, ey, getWidth(), getHeight());
+
+        // Draw Bonnie (from level 2 onward) at its cell center, aspect-fit to cell
+        if (bonnieActive) {
+            double bx = MARGIN + bonnieCol * cw + cw / 2.0;
+            double by = MARGIN + bonnieRow * ch + ch / 2.0;
+            bonnie.setCellSize(fitW, fitH);
+            bonnie.draw(g2, bx, by, getWidth(), getHeight());
+        }
 
         drawOrbs(g2, cw, ch);
         drawBoosts(g2, cw, ch);
@@ -523,7 +653,7 @@ class GamePanel extends JPanel implements KeyListener {
 
     // Draw the remaining-orb counter in the top-right corner of the panel
     private void drawOrbCounter(Graphics2D g2) {
-        String text = "Orbs: " + orbsRemaining;
+        String text = "Level " + level + "  Orbs: " + orbsRemaining;
         g2.setFont(getFont().deriveFont(Font.BOLD, 20f));
         FontMetrics fm = g2.getFontMetrics();
         int textW = fm.stringWidth(text);
