@@ -23,7 +23,7 @@ class GamePanel extends JPanel implements KeyListener {
     private final Maze maze;
     // The player character sprite
     private final Character character;
-    // The enemy sprite (draws Freddy.jpg, chases the player)
+    // The enemy sprite (draws Freddy.png, chases the player)
     private final Enemy enemy;
     // Second enemy sprite (draws Bonnie.png), active from level 2; can pass walls
     private final Enemy bonnie;
@@ -38,7 +38,7 @@ class GamePanel extends JPanel implements KeyListener {
     private static final int WALL_STROKE = 3;
 
     // Image used for the first enemy
-    private static final String ENEMY_IMAGE = "Freddy.jpg";
+    private static final String ENEMY_IMAGE = "Freddy.png";
     // How often (milliseconds) the enemy takes one autonomous step
     private static final int ENEMY_MOVE_MS = 500;
     // Image used for the second enemy (Bonnie), active from level 2 onward
