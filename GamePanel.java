@@ -79,30 +79,31 @@ class GamePanel extends JPanel implements KeyListener {
     private int enemyRow = 0;
     private int enemyCol = 0;
 
-    // Total orbs to scatter through the maze
-    private static final int ORB_COUNT = 100;
-    // Orbs still left to collect (starts at ORB_COUNT, counts down to 0)
-    private int orbsRemaining = ORB_COUNT;
+    // Maximum orbs in any level; the per-level active count is orbsForLevel().
+    // Arrays are sized to this so the largest level (the final one) fits.
+    private static final int MAX_ORB_COUNT = 100;
+    // Orbs still left to collect in the current level (counts down to 0)
+    private int orbsRemaining = 0;
     // Parallel arrays: orb i lives at (orbRow[i], orbCol[i]) and is shown while
     // orbAlive[i] is true. One shared sprite instance renders each orb.
-    private final int[] orbRow = new int[ORB_COUNT];
-    private final int[] orbCol = new int[ORB_COUNT];
-    private final boolean[] orbAlive = new boolean[ORB_COUNT];
+    private final int[] orbRow = new int[MAX_ORB_COUNT];
+    private final int[] orbCol = new int[MAX_ORB_COUNT];
+    private final boolean[] orbAlive = new boolean[MAX_ORB_COUNT];
     private final Orb orbSprite = new Orb();
-    // Seeded from the clock so orb/boost placement differs on every run
+    // Seeded from the clock so orb/power-up placement differs on every run
     private final java.util.Random rng = new java.util.Random(System.nanoTime());
 
-    // Number of speed-boost power-ups to scatter through the maze
-    private static final int BOOST_COUNT = 3;
-    // How long (milliseconds) a collected boost lasts
-    private static final long BOOST_DURATION_MS = 5000;
-    // Parallel arrays for the boost power-ups (one shared sprite renders them)
-    private final int[] boostRow = new int[BOOST_COUNT];
-    private final int[] boostCol = new int[BOOST_COUNT];
-    private final boolean[] boostAlive = new boolean[BOOST_COUNT];
-    private final SpeedBoost boostSprite = new SpeedBoost();
-    // Wall-clock time (ms) until which the 2x speed boost is active (0 = none)
-    private long boostUntilMs = 0L;
+    // Maximum freeze power-ups in any level; per-level count is freezesForLevel().
+    private static final int MAX_FREEZE_COUNT = 3;
+    // How long (milliseconds) a collected freeze stuns all the enemies
+    private static final long FREEZE_DURATION_MS = 5000;
+    // Parallel arrays for the freeze power-ups (one shared sprite renders them)
+    private final int[] freezeRow = new int[MAX_FREEZE_COUNT];
+    private final int[] freezeCol = new int[MAX_FREEZE_COUNT];
+    private final boolean[] freezeAlive = new boolean[MAX_FREEZE_COUNT];
+    private final FreezePower freezeSprite = new FreezePower();
+    // Wall-clock time (ms) until which the enemies are frozen in place (0 = none)
+    private long freezeUntilMs = 0L;
 
     // True once all orbs are collected: the game freezes and a win message shows
     private boolean gameWon = false;
@@ -214,8 +215,8 @@ class GamePanel extends JPanel implements KeyListener {
         // Scatter the collectible orbs across the maze
         spawnOrbs();
 
-        // Place speed-boost power-ups on cells free of player/enemy/orb
-        spawnBoosts();
+        // Place freeze power-ups on cells free of player/enemy/orb
+        spawnFreezes();
 
         setFocusable(true);
         setBackground(color);
@@ -330,6 +331,22 @@ class GamePanel extends JPanel implements KeyListener {
     }
 
     /*
+     * Number of orbs to scatter for a given level: 70 in the first two levels and
+     * the full 100 in the final (third) level.
+     */
+    private static int orbsForLevel(int lvl) {
+        return lvl >= FINAL_LEVEL ? 100 : 70;
+    }
+
+    /*
+     * Number of freeze power-ups to scatter for a given level: 3 in the first two
+     * levels and only 1 in the final (third) level.
+     */
+    private static int freezesForLevel(int lvl) {
+        return lvl >= FINAL_LEVEL ? 1 : 3;
+    }
+
+    /*
      * Places the enemy at the maze cell that is furthest (shortest-path) from the
      * player's current position, so it always spawns on the opposite end.
      */
@@ -365,22 +382,22 @@ class GamePanel extends JPanel implements KeyListener {
         if (jumpscareTimer != null) {
             jumpscareTimer.stop();
         }
-        boostUntilMs = 0L;
-        orbsRemaining = ORB_COUNT;
-        for (int i = 0; i < ORB_COUNT; i++) {
+        freezeUntilMs = 0L;
+        orbsRemaining = orbsForLevel(lvl);
+        for (int i = 0; i < MAX_ORB_COUNT; i++) {
             orbAlive[i] = false;
         }
-        for (int i = 0; i < BOOST_COUNT; i++) {
-            boostAlive[i] = false;
+        for (int i = 0; i < MAX_FREEZE_COUNT; i++) {
+            freezeAlive[i] = false;
         }
         spawnEnemy();
-        // Place Bonnie (level 2+) before spawns so boosts avoid its cell too
+        // Place Bonnie (level 2+) before spawns so power-ups avoid its cell too
         bonnieActive = (lvl >= 2);
         if (bonnieActive) {
             spawnBonnie();
         }
         spawnOrbs();
-        spawnBoosts();
+        spawnFreezes();
         repaint();
     }
 
@@ -483,8 +500,9 @@ class GamePanel extends JPanel implements KeyListener {
      * only steps to an adjacent cell that stays inside the grid.
      */
     private void stepBonnie() {
-        if (showingTitle || !bonnieActive || gameWon || gameLost || jumpingScare) {
-            return;
+        if (showingTitle || !bonnieActive || gameWon || gameLost || jumpingScare
+                || isFrozen()) {
+            return; // frozen: Bonnie is stunned in place and cannot catch
         }
         int rows = maze.getRows();
         int cols = maze.getCols();
@@ -534,7 +552,8 @@ class GamePanel extends JPanel implements KeyListener {
     private void spawnOrbs() {
         int rows = maze.getRows();
         int cols = maze.getCols();
-        // Build a list of all valid cells, shuffle, and take the first ORB_COUNT
+        int target = orbsForLevel(this.level);
+        // Build a list of all valid cells, shuffle, and take the first `target`
         // to guarantee uniqueness without risking an infinite rejection loop.
         java.util.List<int[]> cells = new java.util.ArrayList<>();
         for (int r = 0; r < rows; r++) {
@@ -546,14 +565,14 @@ class GamePanel extends JPanel implements KeyListener {
             }
         }
         java.util.Collections.shuffle(cells, rng);
-        int n = Math.min(ORB_COUNT, cells.size());
-        for (int i = 0; i < ORB_COUNT; i++) {
+        int n = Math.min(target, cells.size());
+        for (int i = 0; i < MAX_ORB_COUNT; i++) {
             if (i < n) {
                 orbRow[i] = cells.get(i)[0];
                 orbCol[i] = cells.get(i)[1];
                 orbAlive[i] = true;
             } else {
-                orbAlive[i] = false; // maze too small to fit all orbs
+                orbAlive[i] = false; // beyond this level's orb count
             }
         }
         this.orbsRemaining = n;
@@ -573,7 +592,7 @@ class GamePanel extends JPanel implements KeyListener {
         if (bonnieActive && r == bonnieRow && c == bonnieCol) {
             return true;
         }
-        for (int i = 0; i < ORB_COUNT; i++) {
+        for (int i = 0; i < MAX_ORB_COUNT; i++) {
             if (orbAlive[i] && orbRow[i] == r && orbCol[i] == c) {
                 return true;
             }
@@ -582,15 +601,16 @@ class GamePanel extends JPanel implements KeyListener {
     }
 
     /*
-     * Places BOOST_COUNT speed-boost power-ups in randomly chosen, distinct
+     * Places this level's freeze power-ups in randomly chosen, distinct
      * in-bounds cells that are not occupied by the player, enemy, or any orb.
      * Cells are the grid squares inside the maze (walls live on edges between
      * cells), so every valid (row, col) is guaranteed inside the maze and never
      * inside a wall.
      */
-    private void spawnBoosts() {
+    private void spawnFreezes() {
         int rows = maze.getRows();
         int cols = maze.getCols();
+        int target = freezesForLevel(this.level);
         java.util.List<int[]> free = new java.util.ArrayList<>();
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
@@ -600,14 +620,14 @@ class GamePanel extends JPanel implements KeyListener {
             }
         }
         java.util.Collections.shuffle(free, rng);
-        int n = Math.min(BOOST_COUNT, free.size());
-        for (int i = 0; i < BOOST_COUNT; i++) {
+        int n = Math.min(target, free.size());
+        for (int i = 0; i < MAX_FREEZE_COUNT; i++) {
             if (i < n) {
-                boostRow[i] = free.get(i)[0];
-                boostCol[i] = free.get(i)[1];
-                boostAlive[i] = true;
+                freezeRow[i] = free.get(i)[0];
+                freezeCol[i] = free.get(i)[1];
+                freezeAlive[i] = true;
             } else {
-                boostAlive[i] = false; // not enough free cells
+                freezeAlive[i] = false; // beyond this level's count / not enough cells
             }
         }
     }
@@ -616,58 +636,58 @@ class GamePanel extends JPanel implements KeyListener {
 
     /*
      * Moves the character in the requested direction, one cell per step, but only
-     * if no wall blocks an edge. Normally one cell per key press; while a speed
-     * boost is active the player moves up to two cells (the second step is skipped
-     * if a wall or a game-over contact occurs on the first).
+     * if no wall blocks an edge. While a freeze power-up is active the enemies are
+     * stunned in place, so the player can safely move over their cells without
+     * being caught.
      */
     private void movePlayer(int dr, int dc, int wallBit) {
         if (showingTitle || gameWon || gameLost || jumpingScare) {
             return; // title screen / game over / jumpscare: player is frozen
         }
         charFacing = angleFor(dr, dc); // turn to face the direction of travel
-        int steps = isBoostActive() ? 2 : 1;
         int levelAtStart = level;
-        for (int s = 0; s < steps; s++) {
-            if (maze.hasWall(charRow, charCol, wallBit)) {
-                break; // wall blocks this direction; stop stepping
-            }
-            charRow += dr;
-            charCol += dc;
-            // Only the player picks up orbs and boosts (the enemy does not)
-            collectOrbs();
-            collectBoost();
-            // A level change or win repositioned the player; stop this keypress
-            if (gameWon || level != levelAtStart) {
-                break;
-            }
-            // Contact with an enemy triggers a jumpscare and then costs a life
+        if (maze.hasWall(charRow, charCol, wallBit)) {
+            repaint(); // wall blocks this direction; no move
+            return;
+        }
+        charRow += dr;
+        charCol += dc;
+        // Only the player picks up orbs and power-ups (the enemies do not)
+        collectOrbs();
+        collectFreeze();
+        // A level change or win repositioned the player; stop this keypress
+        if (gameWon || level != levelAtStart) {
+            repaint();
+            return;
+        }
+        // Contact with an enemy triggers a jumpscare and then costs a life,
+        // unless the enemies are currently frozen (then no catch happens).
+        if (!isFrozen()) {
             if (enemyRow == charRow && enemyCol == charCol) {
                 resetPositions(0); // Freddy caught the player
-                break;
-            }
-            if (bonnieActive && bonnieRow == charRow && bonnieCol == charCol) {
+            } else if (bonnieActive && bonnieRow == charRow && bonnieCol == charCol) {
                 resetPositions(1); // Bonnie caught the player
-                break;
             }
         }
         repaint();
     }
 
-    // True while the 2x speed boost is still within its active time window
-    private boolean isBoostActive() {
-        return System.currentTimeMillis() < boostUntilMs;
+    // True while the freeze power-up is still within its active time window
+    private boolean isFrozen() {
+        return System.currentTimeMillis() < freezeUntilMs;
     }
 
     /*
-     * If the player is standing on an alive speed boost, consume it and start a
-     * fresh BOOST_DURATION_MS window (re-picking up simply refreshes the timer).
+     * If the player is standing on an alive freeze power-up, consume it and start
+     * a fresh FREEZE_DURATION_MS window that stuns all the enemies (re-picking up
+     * simply refreshes the timer).
      */
-    private void collectBoost() {
-        for (int i = 0; i < BOOST_COUNT; i++) {
-            if (boostAlive[i] && boostRow[i] == charRow && boostCol[i] == charCol) {
-                boostAlive[i] = false;
-                boostUntilMs = System.currentTimeMillis() + BOOST_DURATION_MS;
-                break; // at most one boost per cell
+    private void collectFreeze() {
+        for (int i = 0; i < MAX_FREEZE_COUNT; i++) {
+            if (freezeAlive[i] && freezeRow[i] == charRow && freezeCol[i] == charCol) {
+                freezeAlive[i] = false;
+                freezeUntilMs = System.currentTimeMillis() + FREEZE_DURATION_MS;
+                break; // at most one power-up per cell
             }
         }
     }
@@ -680,7 +700,7 @@ class GamePanel extends JPanel implements KeyListener {
         if (orbsRemaining <= 0) {
             return; // all collected; do nothing
         }
-        for (int i = 0; i < ORB_COUNT; i++) {
+        for (int i = 0; i < MAX_ORB_COUNT; i++) {
             if (orbAlive[i] && orbRow[i] == charRow && orbCol[i] == charCol) {
                 orbAlive[i] = false;
                 orbsRemaining--;
@@ -711,8 +731,8 @@ class GamePanel extends JPanel implements KeyListener {
      * positions are reset to their spawn locations.
      */
     private void stepEnemy() {
-        if (showingTitle || gameWon || gameLost || jumpingScare) {
-            return; // title screen / game over / jumpscare: enemy is frozen
+        if (showingTitle || gameWon || gameLost || jumpingScare || isFrozen()) {
+            return; // title screen / game over / jumpscare / freeze: enemy is stunned
         }
         int oldER = enemyRow;
         int oldEC = enemyCol;
@@ -869,10 +889,10 @@ class GamePanel extends JPanel implements KeyListener {
         }
 
         drawOrbs(g2, cw, ch);
-        drawBoosts(g2, cw, ch);
+        drawFreezes(g2, cw, ch);
         drawOrbCounter(g2);
         drawHearts(g2);
-        drawBoostIndicator(g2);
+        drawFreezeIndicator(g2);
 
         if (gameWon) {
             drawWinOverlay(g2);
@@ -959,7 +979,7 @@ class GamePanel extends JPanel implements KeyListener {
         String[] lines = {
             "Move with the arrow keys or W, A, S, and D.",
             "Collect all the orbs to clear the maze.",
-            "Grab a blue rocket for a 2x speed boost for 5 seconds.",
+            "Grab a snowflake to freeze all enemies in place for 5 seconds.",
             "Avoid the animatronics: Freddy, and Bonnie from level 2 onward.",
             "Press K to skip the current level."
         };
@@ -971,26 +991,26 @@ class GamePanel extends JPanel implements KeyListener {
         }
     }
 
-    // Draw every speed boost that has not yet been collected, centered in its cell
-    private void drawBoosts(Graphics2D g2, int cw, int ch) {
-        boostSprite.setCellSize(cw - WALL_STROKE, ch - WALL_STROKE);
-        for (int i = 0; i < BOOST_COUNT; i++) {
-            if (!boostAlive[i]) {
+    // Draw every freeze power-up that has not yet been collected, in its cell
+    private void drawFreezes(Graphics2D g2, int cw, int ch) {
+        freezeSprite.setCellSize(cw - WALL_STROKE, ch - WALL_STROKE);
+        for (int i = 0; i < MAX_FREEZE_COUNT; i++) {
+            if (!freezeAlive[i]) {
                 continue;
             }
-            double bx = MARGIN + boostCol[i] * cw + cw / 2.0;
-            double by = HEADER_HEIGHT + boostRow[i] * ch + ch / 2.0;
-            boostSprite.draw(g2, bx, by, getWidth(), getHeight());
+            double bx = MARGIN + freezeCol[i] * cw + cw / 2.0;
+            double by = HEADER_HEIGHT + freezeRow[i] * ch + ch / 2.0;
+            freezeSprite.draw(g2, bx, by, getWidth(), getHeight());
         }
     }
 
-    // Show an active-boost indicator (with remaining seconds) under the counter
-    private void drawBoostIndicator(Graphics2D g2) {
-        long remaining = boostUntilMs - System.currentTimeMillis();
+    // Show an active-freeze indicator (with remaining seconds) under the counter
+    private void drawFreezeIndicator(Graphics2D g2) {
+        long remaining = freezeUntilMs - System.currentTimeMillis();
         if (remaining <= 0) {
-            return; // boost not active
+            return; // freeze not active
         }
-        String text = "BOOST 2x  " + String.format("%.1fs", remaining / 1000.0);
+        String text = "FREEZE " + String.format("%.1fs", remaining / 1000.0);
         g2.setFont(getFont().deriveFont(Font.BOLD, 18f));
         FontMetrics fm = g2.getFontMetrics();
         int textW = fm.stringWidth(text);
@@ -1009,7 +1029,7 @@ class GamePanel extends JPanel implements KeyListener {
     // Draw every orb that has not yet been collected, centered in its cell
     private void drawOrbs(Graphics2D g2, int cw, int ch) {
         orbSprite.setCellSize(cw - WALL_STROKE, ch - WALL_STROKE);
-        for (int i = 0; i < ORB_COUNT; i++) {
+        for (int i = 0; i < MAX_ORB_COUNT; i++) {
             if (!orbAlive[i]) {
                 continue;
             }
