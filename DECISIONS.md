@@ -18,7 +18,7 @@ My tests check:
 | 3 | Collision (walls block) | Run + Test |
 | 4 | Enemy movement  + first enemy chases (Freddy Fazebear) + lose condition | Eyes + Run + Test |
 | 5 | Yellow Orbs to be collected by Player | Eyes + Run + Test |
-| 6 | Implement a freeze powerup which stuns all enemies in place for 5 seconds | eyes + run |
+| 6 | Implement a freeze powerup which stuns all enemies in place for 5 seconds (Freeze powerup replaced the originally planned speedboost powerup) | eyes + run |
 | 7 | Victory condition (collect all orbs) + restart | Run + Test |
 | 8 | Second enemy chases (Bonnie) appears in level 2, can go through walls | Test + eyes |
 | 9 | Title screen + status line | Eyes |
