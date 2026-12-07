@@ -18,6 +18,14 @@ class Character implements Sprite {
     private double y;
     // Radius used for rendering, scaled to the maze cell size
     private int radius;
+    // Rotation (degrees, clockwise) applied about the center so the character
+    // turns to face its direction of travel (0 = upright).
+    private double facing;
+
+    // Set the facing angle in degrees; 0 keeps the character upright.
+    public void setFacing(double degrees) {
+        this.facing = degrees;
+    }
 
     public Character(double x, double y, int radius) {
         this.x = x;
@@ -44,6 +52,14 @@ class Character implements Sprite {
         int py = (int) this.y;
         int d = this.radius * 2;
 
+        // Rotate about the center so the character turns to face its travel
+        // direction; only applied for a non-upright angle.
+        java.awt.geom.AffineTransform old = null;
+        if (facing != 0.0) {
+            old = new java.awt.geom.AffineTransform(g.getTransform());
+            g.rotate(Math.toRadians(facing), this.x, this.y);
+        }
+
         // Body / head
         g.setColor(new Color(245, 197, 66)); // warm yellow
         g.setStroke(new BasicStroke(2f));
@@ -64,6 +80,10 @@ class Character implements Sprite {
         int beakW = Math.max(2, this.radius / 2);
         int beakH = Math.max(2, this.radius / 3);
         g.fillOval(px - beakW / 2, py + eyeOffsetY, beakW, beakH);
+
+        if (old != null) {
+            g.setTransform(old);
+        }
     }
 
     @Override

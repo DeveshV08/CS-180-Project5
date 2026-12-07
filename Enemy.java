@@ -25,6 +25,14 @@ class Enemy implements Sprite {
     private int cellH;
     // The enemy image loaded from disk
     private final BufferedImage image;
+    // Rotation (degrees, clockwise) applied about the cell center so the sprite
+    // turns to face its direction of travel (0 = upright / facing up).
+    private double facing;
+
+    // Set the facing angle in degrees; 0 keeps the image upright (facing up).
+    public void setFacing(double degrees) {
+        this.facing = degrees;
+    }
 
     public Enemy(String filename) {
         BufferedImage loaded = null;
@@ -70,7 +78,17 @@ class Enemy implements Sprite {
                 RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g.setRenderingHint(RenderingHints.KEY_RENDERING,
                 RenderingHints.VALUE_RENDER_QUALITY);
-        g.drawImage(image, drawX, drawY, drawW, drawH, null);
+
+        // Rotate about the cell center so the sprite turns to face its travel
+        // direction. Only transform when a non-upright angle is set.
+        if (facing != 0.0) {
+            java.awt.geom.AffineTransform old = g.getTransform();
+            g.rotate(Math.toRadians(facing), this.x, this.y);
+            g.drawImage(image, drawX, drawY, drawW, drawH, null);
+            g.setTransform(old);
+        } else {
+            g.drawImage(image, drawX, drawY, drawW, drawH, null);
+        }
     }
 
     @Override

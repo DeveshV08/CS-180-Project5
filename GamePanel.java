@@ -46,6 +46,10 @@ class GamePanel extends JPanel implements KeyListener {
     private static final int ENEMY_MOVE_MS = 500;
     // Image used for the second enemy (Bonnie), active from level 2 onward
     private static final String BONNIE_IMAGE = "Bonnie.png";
+    // Animated jumpscare GIFs shown (instead of the shake) when each enemy catches
+    // the player.
+    private static final String FREDDY_SCARE_GIF = "FreddyJumpscare.gif";
+    private static final String BONNIE_SCARE_GIF = "BonnieJumpscare.gif";
     // How often (milliseconds) Bonnie takes one autonomous wall-phasing step
     private static final int BONNIE_MOVE_MS = 1000;
 
@@ -111,6 +115,81 @@ class GamePanel extends JPanel implements KeyListener {
     // Button shown on the win screen that returns the player to the title screen
     private JButton titleButton;
 
+    // Facing angle (degrees, clockwise, 0 = upright) of each sprite, updated to
+    // point the way it last travelled.
+    private double charFacing = 0.0;
+    private double enemyFacing = 0.0;
+    private double bonnieFacing = 0.0;
+
+    // How long (ms) the enemy shakes on screen when it catches the player before
+    // the game continues (losing a life / respawning).
+    private static final int JUMPSCARE_MS = 500;
+    // True while the jumpscare shake is playing: all timers and input are frozen
+    // and the maze stays still.
+    private boolean jumpingScare = false;
+    // Which enemy is playing the jumpscare: 0 = Freddy, 1 = Bonnie.
+    private int jumpscareEnemy = 0;
+    // Animated jumpscare GIFs (loaded as Image so drawImage with an observer plays
+    // their frames). Null if a file could not be loaded; the shake is the fallback.
+    private final java.awt.Image freddyScare;
+    private final java.awt.Image bonnieScare;
+    // One-shot Swing timer that ends the jumpscare after JUMPSCARE_MS.
+    private javax.swing.Timer jumpscareTimer;
+    // Reused RNG for the violent shake jitter.
+    private final java.util.Random shakeRng = new java.util.Random();
+
+    /*
+     * Draws an animated jumpscare GIF aspect-fit and centered inside the given
+     * cell-sized box (maxW x maxH) about the center point (cx, cy). The panel is
+     * used as the ImageObserver so the GIF's frames advance on every redraw.
+     * Returns true if it drew the image, false if img is null (caller falls back).
+     */
+    private boolean drawScareGif(Graphics2D g2, java.awt.Image img,
+            double cx, double cy, int maxW, int maxH) {
+        if (img == null) {
+            return false;
+        }
+        int iw = img.getWidth(this);
+        int ih = img.getHeight(this);
+        if (iw <= 0 || ih <= 0) {
+            return false;
+        }
+        double scale = Math.min((double) maxW / iw, (double) maxH / ih);
+        int dw = (int) Math.round(iw * scale);
+        int dh = (int) Math.round(ih * scale);
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g2.drawImage(img, (int) Math.round(cx - dw / 2.0),
+                (int) Math.round(cy - dh / 2.0), dw, dh, this);
+        return true;
+    }
+
+    // Loads an animated GIF as an Image whose frames advance automatically when it
+    // is drawn with an ImageObserver (the panel itself). Returns null if the file
+    // is missing or unreadable, so callers can fall back to the shake.
+    private java.awt.Image loadGif(String filename) {
+        try {
+            java.awt.Image img = new ImageIcon(filename).getImage();
+            if (img == null || img.getWidth(null) <= 0) {
+                return null;
+            }
+            return img;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    // Converts a (dr, dc) step into a clockwise facing angle in degrees, assuming
+    // the sprite's upright pose faces up.
+    private static double angleFor(int dr, int dc) {
+        if (dr == 0 && dc == 0) {
+            return 0.0;
+        }
+        // Negated so each sprite faces the reverse of its travel (up shows the
+        // down pose, right shows the left pose, and vice versa).
+        return Math.toDegrees(Math.atan2(-dc, dr));
+    }
+
     public GamePanel(Color color, Maze maze) {
         this.maze = maze;
         this.sprites = new ArrayList<>();
@@ -120,6 +199,10 @@ class GamePanel extends JPanel implements KeyListener {
         this.sprites.add(this.enemy);
         this.bonnie = new Enemy(BONNIE_IMAGE);
         this.sprites.add(this.bonnie);
+
+        // Load the animated jumpscare GIFs (null if the file is missing)
+        this.freddyScare = loadGif(FREDDY_SCARE_GIF);
+        this.bonnieScare = loadGif(BONNIE_SCARE_GIF);
 
         // Enemy always spawns at the cell furthest from the player
         spawnEnemy();
@@ -161,15 +244,26 @@ class GamePanel extends JPanel implements KeyListener {
 
         // The enemy moves on its own, one cell every 500 ms, independent of input
         new Timer(ENEMY_MOVE_MS, e -> {
-            stepEnemy();
+            if (!jumpingScare) {
+                stepEnemy();
+            }
             repaint();
         }).start();
 
-        // Bonnie moves on its own, one wall-phasing cell every 750 ms (level 2+)
+        // Bonnie moves on its own, one wall-phasing cell every 1000 ms (level 2+)
         new Timer(BONNIE_MOVE_MS, e -> {
-            stepBonnie();
+            if (!jumpingScare) {
+                stepBonnie();
+            }
             repaint();
         }).start();
+
+        // One-shot timer that ends the jumpscare shake after JUMPSCARE_MS and lets
+        // the game continue (lose a life / respawn / game over).
+        Timer scareTimer = new Timer(JUMPSCARE_MS, null);
+        scareTimer.setRepeats(false);
+        scareTimer.addActionListener(e -> endJumpscare());
+        jumpscareTimer = scareTimer;
 
         // Redraw on a fixed interval so the render loop is live
         new Timer(64, e -> repaint()).start();
@@ -260,6 +354,12 @@ class GamePanel extends JPanel implements KeyListener {
         charRow = PLAYER_START_ROW;
         charCol = PLAYER_START_COL;
         gameWon = false;
+        // Cancel any pending jumpscare so a restart/start cannot be followed by a
+        // stray life-loss when its timer fires.
+        jumpingScare = false;
+        if (jumpscareTimer != null) {
+            jumpscareTimer.stop();
+        }
         boostUntilMs = 0L;
         orbsRemaining = ORB_COUNT;
         for (int i = 0; i < ORB_COUNT; i++) {
@@ -280,12 +380,28 @@ class GamePanel extends JPanel implements KeyListener {
     }
 
     /*
-     * Called when an enemy catches the player. The player loses one life: with
-     * lives remaining, they are sent back to the current level's starting cell
-     * while the orbs and power-ups stay exactly as they were; only after all
-     * lives are lost does the game end (returning to the title screen).
+     * Called when an enemy catches the player. Instead of resolving immediately,
+     * it freezes the screen and plays a brief jumpscare shake on the catching
+     * enemy (0 = Freddy, 1 = Bonnie). The real consequence (lose a life / respawn
+     * / game over) is applied by endJumpscare() once the shake finishes.
      */
-    private void resetPositions() {
+    private void resetPositions(int whichEnemy) {
+        if (jumpingScare) {
+            return; // already shaking; ignore repeat contacts
+        }
+        jumpingScare = true;
+        jumpscareEnemy = whichEnemy;
+        jumpscareTimer.restart();
+        repaint();
+    }
+
+    /*
+     * Runs after the jumpscare shake has played: the player loses one life. With
+     * lives remaining they return to the current level's start (orbs/power-ups
+     * untouched); only after all lives are lost does the game end (title screen).
+     */
+    private void endJumpscare() {
+        jumpingScare = false;
         lives--;
         if (lives <= 0) {
             lives = 0;
@@ -293,6 +409,7 @@ class GamePanel extends JPanel implements KeyListener {
         } else {
             respawnPlayer(); // return to this level's start, items unchanged
         }
+        repaint();
     }
 
     /*
@@ -356,13 +473,15 @@ class GamePanel extends JPanel implements KeyListener {
      * only steps to an adjacent cell that stays inside the grid.
      */
     private void stepBonnie() {
-        if (showingTitle || !bonnieActive || gameWon) {
+        if (showingTitle || !bonnieActive || gameWon || jumpingScare) {
             return;
         }
         int rows = maze.getRows();
         int cols = maze.getCols();
         int dr = Integer.compare(charRow, bonnieRow);
         int dc = Integer.compare(charCol, bonnieCol);
+        int oldBR = bonnieRow;
+        int oldBC = bonnieCol;
         // Chase greedily along the axis with the larger remaining distance.
         if (Math.abs(charRow - bonnieRow) >= Math.abs(charCol - bonnieCol)) {
             if (!bonnieStep(dr, 0, rows, cols)) {
@@ -373,8 +492,10 @@ class GamePanel extends JPanel implements KeyListener {
                 bonnieStep(dr, 0, rows, cols);
             }
         }
+        // Turn to face the direction actually travelled this step
+        bonnieFacing = angleFor(bonnieRow - oldBR, bonnieCol - oldBC);
         if (bonnieRow == charRow && bonnieCol == charCol) {
-            resetPositions(); // Bonnie caught the player -> back to level 1
+            resetPositions(1); // Bonnie caught the player -> jumpscare then lose a life
         }
     }
 
@@ -490,9 +611,10 @@ class GamePanel extends JPanel implements KeyListener {
      * if a wall or a game-over contact occurs on the first).
      */
     private void movePlayer(int dr, int dc, int wallBit) {
-        if (showingTitle || gameWon) {
-            return; // title screen / game over: player is frozen
+        if (showingTitle || gameWon || jumpingScare) {
+            return; // title screen / game over / jumpscare: player is frozen
         }
+        charFacing = angleFor(dr, dc); // turn to face the direction of travel
         int steps = isBoostActive() ? 2 : 1;
         int levelAtStart = level;
         for (int s = 0; s < steps; s++) {
@@ -508,10 +630,13 @@ class GamePanel extends JPanel implements KeyListener {
             if (gameWon || level != levelAtStart) {
                 break;
             }
-            // Contact with an enemy ends the game and resets to level 1
-            if ((enemyRow == charRow && enemyCol == charCol)
-                    || (bonnieActive && bonnieRow == charRow && bonnieCol == charCol)) {
-                resetPositions();
+            // Contact with an enemy triggers a jumpscare and then costs a life
+            if (enemyRow == charRow && enemyCol == charCol) {
+                resetPositions(0); // Freddy caught the player
+                break;
+            }
+            if (bonnieActive && bonnieRow == charRow && bonnieCol == charCol) {
+                resetPositions(1); // Bonnie caught the player
                 break;
             }
         }
@@ -562,10 +687,10 @@ class GamePanel extends JPanel implements KeyListener {
         }
     }
 
-    // End the game (reset positions) if the enemy and player share a cell
+    // Trigger a jumpscare if the enemy and player share a cell
     private void checkContact() {
         if (enemyRow == charRow && enemyCol == charCol) {
-            resetPositions();
+            resetPositions(0);
         }
     }
 
@@ -576,8 +701,8 @@ class GamePanel extends JPanel implements KeyListener {
      * positions are reset to their spawn locations.
      */
     private void stepEnemy() {
-        if (showingTitle || gameWon) {
-            return; // title screen / game over: enemy is frozen
+        if (showingTitle || gameWon || jumpingScare) {
+            return; // title screen / game over / jumpscare: enemy is frozen
         }
         int oldER = enemyRow;
         int oldEC = enemyCol;
@@ -586,20 +711,22 @@ class GamePanel extends JPanel implements KeyListener {
         int[] next = maze.nextStepToward(enemyRow, enemyCol, charRow, charCol);
         enemyRow = next[0];
         enemyCol = next[1];
+        // Turn to face the direction actually travelled this step
+        enemyFacing = angleFor(enemyRow - oldER, enemyCol - oldEC);
 
         // Contact: enemy lands on the player, or the two swapped cells (the
         // player stepped into the enemy's old cell as the enemy left it).
         boolean sameCell = (enemyRow == charRow && enemyCol == charCol);
         boolean swapped = (oldER == charRow && oldEC == charCol);
         if (sameCell || swapped) {
-            resetPositions();
+            resetPositions(0); // Freddy caught the player
         }
     }
 
     @Override
     public void keyPressed(KeyEvent e) {
-        if (showingTitle) {
-            return; // ignore movement keys on the title screen
+        if (showingTitle || jumpingScare) {
+            return; // ignore keys on the title screen / during the jumpscare
         }
         switch (e.getKeyCode()) {
             case KeyEvent.VK_UP:
@@ -673,11 +800,22 @@ class GamePanel extends JPanel implements KeyListener {
 
         drawMaze(g2, cw, ch);
 
+        // While the jumpscare is playing, the catching enemy jitters violently;
+        // everything else (maze, player, other enemy) stays perfectly still.
+        double shakeX = 0.0;
+        double shakeY = 0.0;
+        if (jumpingScare) {
+            double amp = Math.max(cw, ch) * 0.35;
+            shakeX = (shakeRng.nextDouble() * 2.0 - 1.0) * amp;
+            shakeY = (shakeRng.nextDouble() * 2.0 - 1.0) * amp;
+        }
+
         // Position the character at the center of its current cell, then draw
         double cx = MARGIN + charCol * cw + cw / 2.0;
         double cy = HEADER_HEIGHT + charRow * ch + ch / 2.0;
         int radius = (int) (Math.min(cw, ch) * 0.32);
         character.setRadius(radius);
+        character.setFacing(charFacing);
         character.draw(g2, cx, cy, getWidth(), getHeight());
 
         // Position the enemy at the center of its cell; aspect-fit it to the cell
@@ -687,14 +825,34 @@ class GamePanel extends JPanel implements KeyListener {
         int fitW = cw - WALL_STROKE;
         int fitH = ch - WALL_STROKE;
         enemy.setCellSize(fitW, fitH);
-        enemy.draw(g2, ex, ey, getWidth(), getHeight());
+        enemy.setFacing(enemyFacing);
+        // Only the enemy that actually caught the player plays the jumpscare;
+        // the other one stays still. The catching enemy shows its animated
+        // jumpscare GIF (aspect-fit to the cell) in place of its normal sprite;
+        // if the GIF is unavailable, it falls back to the shake-and-lunge.
+        if (jumpingScare && jumpscareEnemy == 0) {
+            if (!drawScareGif(g2, freddyScare, ex, ey, cw, ch)) {
+                enemy.setCellSize((int) (fitW * 1.6), (int) (fitH * 1.6));
+                enemy.draw(g2, ex + shakeX, ey + shakeY, getWidth(), getHeight());
+            }
+        } else {
+            enemy.draw(g2, ex, ey, getWidth(), getHeight());
+        }
 
         // Draw Bonnie (from level 2 onward) at its cell center, aspect-fit to cell
         if (bonnieActive) {
             double bx = MARGIN + bonnieCol * cw + cw / 2.0;
             double by = HEADER_HEIGHT + bonnieRow * ch + ch / 2.0;
             bonnie.setCellSize(fitW, fitH);
-            bonnie.draw(g2, bx, by, getWidth(), getHeight());
+            bonnie.setFacing(bonnieFacing);
+            if (jumpingScare && jumpscareEnemy == 1) {
+                if (!drawScareGif(g2, bonnieScare, bx, by, cw, ch)) {
+                    bonnie.setCellSize((int) (fitW * 1.6), (int) (fitH * 1.6));
+                    bonnie.draw(g2, bx + shakeX, by + shakeY, getWidth(), getHeight());
+                }
+            } else {
+                bonnie.draw(g2, bx, by, getWidth(), getHeight());
+            }
         }
 
         drawOrbs(g2, cw, ch);
