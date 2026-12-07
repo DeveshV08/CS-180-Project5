@@ -34,6 +34,9 @@ class GamePanel extends JPanel implements KeyListener {
 
     // Padding (in pixels) kept around the maze inside the panel
     private static final int MARGIN = 20;
+    // Height of the header band (at the top) that holds the Restart button and
+    // the level/orb HUD, kept clear of (above) the maze playfield.
+    private static final int HEADER_HEIGHT = 100;
     // Thickness of the maze wall lines
     private static final int WALL_STROKE = 3;
 
@@ -529,7 +532,9 @@ class GamePanel extends JPanel implements KeyListener {
     }
 
     private int cellHeight() {
-        int usable = getHeight() - 2 * MARGIN;
+        // Reserve the header band at the top and MARGIN at the bottom so the
+        // maze sits entirely below the HUD (never overlapping it).
+        int usable = getHeight() - HEADER_HEIGHT - MARGIN;
         return Math.max(1, usable / maze.getRows());
     }
 
@@ -549,14 +554,14 @@ class GamePanel extends JPanel implements KeyListener {
 
         // Position the character at the center of its current cell, then draw
         double cx = MARGIN + charCol * cw + cw / 2.0;
-        double cy = MARGIN + charRow * ch + ch / 2.0;
+        double cy = HEADER_HEIGHT + charRow * ch + ch / 2.0;
         int radius = (int) (Math.min(cw, ch) * 0.32);
         character.setRadius(radius);
         character.draw(g2, cx, cy, getWidth(), getHeight());
 
         // Position the enemy at the center of its cell; aspect-fit it to the cell
         double ex = MARGIN + enemyCol * cw + cw / 2.0;
-        double ey = MARGIN + enemyRow * ch + ch / 2.0;
+        double ey = HEADER_HEIGHT + enemyRow * ch + ch / 2.0;
         // Slightly inset so the sprite doesn't touch the walls
         int fitW = cw - WALL_STROKE;
         int fitH = ch - WALL_STROKE;
@@ -566,7 +571,7 @@ class GamePanel extends JPanel implements KeyListener {
         // Draw Bonnie (from level 2 onward) at its cell center, aspect-fit to cell
         if (bonnieActive) {
             double bx = MARGIN + bonnieCol * cw + cw / 2.0;
-            double by = MARGIN + bonnieRow * ch + ch / 2.0;
+            double by = HEADER_HEIGHT + bonnieRow * ch + ch / 2.0;
             bonnie.setCellSize(fitW, fitH);
             bonnie.draw(g2, bx, by, getWidth(), getHeight());
         }
@@ -611,7 +616,7 @@ class GamePanel extends JPanel implements KeyListener {
                 continue;
             }
             double bx = MARGIN + boostCol[i] * cw + cw / 2.0;
-            double by = MARGIN + boostRow[i] * ch + ch / 2.0;
+            double by = HEADER_HEIGHT + boostRow[i] * ch + ch / 2.0;
             boostSprite.draw(g2, bx, by, getWidth(), getHeight());
         }
     }
@@ -646,7 +651,7 @@ class GamePanel extends JPanel implements KeyListener {
                 continue;
             }
             double ox = MARGIN + orbCol[i] * cw + cw / 2.0;
-            double oy = MARGIN + orbRow[i] * ch + ch / 2.0;
+            double oy = HEADER_HEIGHT + orbRow[i] * ch + ch / 2.0;
             orbSprite.draw(g2, ox, oy, getWidth(), getHeight());
         }
     }
@@ -682,7 +687,7 @@ class GamePanel extends JPanel implements KeyListener {
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
                 int x = MARGIN + c * cw;
-                int y = MARGIN + r * ch;
+                int y = HEADER_HEIGHT + r * ch;
 
                 if (maze.hasWall(r, c, Maze.wallN())) {
                     g2.drawLine(x, y, x + cw, y);
