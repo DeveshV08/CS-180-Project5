@@ -53,6 +53,13 @@ class GamePanel extends JPanel implements KeyListener {
     private static final int FINAL_LEVEL = 2;
     // The level currently being played (1-indexed)
     private int level = 1;
+
+    // Total player lives across the whole game (not per level)
+    private static final int TOTAL_LIVES = 3;
+    // Remaining lives; rendered as hearts. Reduced each time an enemy catches the
+    // player. Losing a life returns the player to the level start (items intact);
+    // only reaching 0 ends the game.
+    private int lives = TOTAL_LIVES;
     // Current cell of Bonnie and whether it is on the board this level
     private int bonnieRow = 0;
     private int bonnieCol = 0;
@@ -96,6 +103,14 @@ class GamePanel extends JPanel implements KeyListener {
     // True once all orbs are collected: the game freezes and a win message shows
     private boolean gameWon = false;
 
+    // True while the title screen is shown (on launch and after the player dies);
+    // while it is, the maze is hidden and no entities move.
+    private boolean showingTitle = true;
+    // Button on the title screen that starts (or restarts) the game
+    private JButton startButton;
+    // Button shown on the win screen that returns the player to the title screen
+    private JButton titleButton;
+
     public GamePanel(Color color, Maze maze) {
         this.maze = maze;
         this.sprites = new ArrayList<>();
@@ -126,6 +141,21 @@ class GamePanel extends JPanel implements KeyListener {
         restartButton.addActionListener(e -> resetGame());
         add(restartButton);
 
+        // Start button lives on the title screen (centered in doLayout())
+        startButton = new JButton("Start Game");
+        startButton.setFocusable(false);
+        startButton.addActionListener(e -> startGame());
+        add(startButton);
+
+        // Return-to-title button lives on the win screen (centered in doLayout())
+        titleButton = new JButton("Return to Title");
+        titleButton.setFocusable(false);
+        titleButton.addActionListener(e -> showTitle());
+        add(titleButton);
+
+        // Begin on the title screen
+        updateButtonVisibility();
+
         // Handle keyboard input: arrow keys and WASD move the player one cell
         addKeyListener(this);
 
@@ -152,6 +182,7 @@ class GamePanel extends JPanel implements KeyListener {
      */
     private void resetGame() {
         // Restart the whole game from level 1 (same maze, re-scattered items)
+        lives = TOTAL_LIVES; // a full restart refills lives
         startLevel(1);
         // Keep arrow keys working after the button steals focus on click
         requestFocusInWindow();
@@ -170,6 +201,7 @@ class GamePanel extends JPanel implements KeyListener {
             startLevel(level + 1);
         } else {
             gameWon = true; // on the last level -> show the victory screen
+            updateButtonVisibility(); // reveal the Return-to-title button
         }
         repaint();
     }
@@ -182,6 +214,20 @@ class GamePanel extends JPanel implements KeyListener {
             int pad = 6;
             Dimension pref = restartButton.getPreferredSize();
             restartButton.setBounds(pad, pad, pref.width, pref.height);
+        }
+        // Center the Start button horizontally, below the controls text
+        if (startButton != null) {
+            Dimension pref = startButton.getPreferredSize();
+            int bx = (getWidth() - pref.width) / 2;
+            int by = (int) (getHeight() * 0.80);
+            startButton.setBounds(bx, by, pref.width, pref.height);
+        }
+        // Center the Return-to-title button below the victory text
+        if (titleButton != null) {
+            Dimension pref = titleButton.getPreferredSize();
+            int bx = (getWidth() - pref.width) / 2;
+            int by = (int) (getHeight() * 0.62);
+            titleButton.setBounds(bx, by, pref.width, pref.height);
         }
     }
 
@@ -233,9 +279,75 @@ class GamePanel extends JPanel implements KeyListener {
         repaint();
     }
 
-    // Contact with any enemy ends the game and resets everything to level 1
+    /*
+     * Called when an enemy catches the player. The player loses one life: with
+     * lives remaining, they are sent back to the current level's starting cell
+     * while the orbs and power-ups stay exactly as they were; only after all
+     * lives are lost does the game end (returning to the title screen).
+     */
     private void resetPositions() {
+        lives--;
+        if (lives <= 0) {
+            lives = 0;
+            showTitle(); // all lives lost -> game over
+        } else {
+            respawnPlayer(); // return to this level's start, items unchanged
+        }
+    }
+
+    /*
+     * Returns the player to the current level's start and re-spawns the enemies
+     * (so the player is not instantly caught again) WITHOUT touching the orb or
+     * power-up layout, which persists across lives within a run.
+     */
+    private void respawnPlayer() {
+        charRow = PLAYER_START_ROW;
+        charCol = PLAYER_START_COL;
+        spawnEnemy();
+        if (bonnieActive) {
+            spawnBonnie();
+        }
+        repaint();
+    }
+
+    /*
+     * Returns the game to the title screen: the maze and all entities are hidden
+     * and frozen until the player presses Start.
+     */
+    private void showTitle() {
+        showingTitle = true;
+        gameWon = false;
+        updateButtonVisibility();
+        repaint();
+    }
+
+    /*
+     * Starts (or restarts) a fresh run from level 1 and leaves the title screen.
+     */
+    private void startGame() {
+        showingTitle = false;
+        lives = TOTAL_LIVES; // a fresh run starts with all lives
         startLevel(1);
+        updateButtonVisibility();
+        requestFocusInWindow();
+    }
+
+    /*
+     * Keeps the overlay buttons in sync with the current screen: Start shows on
+     * the title screen, the Return-to-title button on the win screen, and the
+     * in-game Restart button only while actively playing (not on title/win).
+     */
+    private void updateButtonVisibility() {
+        boolean playing = !showingTitle && !gameWon;
+        if (startButton != null) {
+            startButton.setVisible(showingTitle);
+        }
+        if (titleButton != null) {
+            titleButton.setVisible(!showingTitle && gameWon);
+        }
+        if (restartButton != null) {
+            restartButton.setVisible(playing);
+        }
     }
 
     /*
@@ -244,7 +356,7 @@ class GamePanel extends JPanel implements KeyListener {
      * only steps to an adjacent cell that stays inside the grid.
      */
     private void stepBonnie() {
-        if (!bonnieActive || gameWon) {
+        if (showingTitle || !bonnieActive || gameWon) {
             return;
         }
         int rows = maze.getRows();
@@ -378,8 +490,8 @@ class GamePanel extends JPanel implements KeyListener {
      * if a wall or a game-over contact occurs on the first).
      */
     private void movePlayer(int dr, int dc, int wallBit) {
-        if (gameWon) {
-            return; // game over: player is frozen
+        if (showingTitle || gameWon) {
+            return; // title screen / game over: player is frozen
         }
         int steps = isBoostActive() ? 2 : 1;
         int levelAtStart = level;
@@ -442,6 +554,7 @@ class GamePanel extends JPanel implements KeyListener {
                         startLevel(level + 1); // clear this level -> next level
                     } else {
                         gameWon = true; // final level cleared -> win, freeze
+                        updateButtonVisibility(); // reveal the Return-to-title button
                     }
                 }
                 break; // only one orb per cell, so one pickup per step
@@ -463,8 +576,8 @@ class GamePanel extends JPanel implements KeyListener {
      * positions are reset to their spawn locations.
      */
     private void stepEnemy() {
-        if (gameWon) {
-            return; // game over: enemy is frozen
+        if (showingTitle || gameWon) {
+            return; // title screen / game over: enemy is frozen
         }
         int oldER = enemyRow;
         int oldEC = enemyCol;
@@ -485,6 +598,9 @@ class GamePanel extends JPanel implements KeyListener {
 
     @Override
     public void keyPressed(KeyEvent e) {
+        if (showingTitle) {
+            return; // ignore movement keys on the title screen
+        }
         switch (e.getKeyCode()) {
             case KeyEvent.VK_UP:
             case KeyEvent.VK_W:
@@ -547,6 +663,11 @@ class GamePanel extends JPanel implements KeyListener {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON);
 
+        if (showingTitle) {
+            drawTitleScreen(g2);
+            return; // maze and entities stay hidden until the game starts
+        }
+
         int cw = cellWidth();
         int ch = cellHeight();
 
@@ -579,6 +700,7 @@ class GamePanel extends JPanel implements KeyListener {
         drawOrbs(g2, cw, ch);
         drawBoosts(g2, cw, ch);
         drawOrbCounter(g2);
+        drawHearts(g2);
         drawBoostIndicator(g2);
 
         if (gameWon) {
@@ -606,6 +728,50 @@ class GamePanel extends JPanel implements KeyListener {
                 textW + pad * 2, textH + pad * 2, 20, 20);
         g2.setColor(Color.WHITE);
         g2.drawString(text, x, y);
+    }
+
+    /*
+     * Draws the title screen shown at launch and after the player dies: the game
+     * title, a summary of the controls, and (via the Start button component) a
+     * button to begin play.
+     */
+    private void drawTitleScreen(Graphics2D g2) {
+        int w = getWidth();
+        int h = getHeight();
+
+        // Dark backdrop so the title text stands out
+        g2.setColor(new Color(12, 14, 22));
+        g2.fillRect(0, 0, w, h);
+
+        // Title
+        g2.setColor(new Color(255, 200, 60));
+        g2.setFont(getFont().deriveFont(Font.BOLD, 54f));
+        FontMetrics tfm = g2.getFontMetrics();
+        String title = "Animatronic Maze";
+        g2.drawString(title, (w - tfm.stringWidth(title)) / 2, (int) (h * 0.26));
+
+        // Controls information
+        g2.setColor(Color.WHITE);
+        g2.setFont(getFont().deriveFont(Font.BOLD, 22f));
+        FontMetrics cfm = g2.getFontMetrics();
+        String heading = "How to play";
+        g2.drawString(heading, (w - cfm.stringWidth(heading)) / 2, (int) (h * 0.38));
+
+        g2.setFont(getFont().deriveFont(Font.PLAIN, 18f));
+        FontMetrics lfm = g2.getFontMetrics();
+        String[] lines = {
+            "Move with the arrow keys or W, A, S, and D.",
+            "Collect all the orbs to clear the maze.",
+            "Grab a blue rocket for a 2x speed boost for 5 seconds.",
+            "Avoid the animatronics: Freddy, and Bonnie from level 2 onward.",
+            "Press K to skip the current level."
+        };
+        int lineY = (int) (h * 0.46);
+        int lineGap = lfm.getHeight() + 6;
+        for (String line : lines) {
+            g2.drawString(line, (w - lfm.stringWidth(line)) / 2, lineY);
+            lineY += lineGap;
+        }
     }
 
     // Draw every speed boost that has not yet been collected, centered in its cell
@@ -674,6 +840,38 @@ class GamePanel extends JPanel implements KeyListener {
 
         g2.setColor(Color.WHITE);
         g2.drawString(text, boxX + pad, boxY + pad + fm.getAscent());
+    }
+
+    /*
+     * Renders the player's remaining lives as a row of hearts in the header band,
+     * just below the Restart button. Filled hearts are red (still in play); lost
+     * hearts are drawn greyed out so the total (3) is always visible.
+     */
+    private void drawHearts(Graphics2D g2) {
+        int size = 26;          // heart bounding box
+        int gap = 10;           // spacing between hearts
+        int startX = 8;         // align roughly under the Restart button
+        int startY = 48;        // below the button, inside the header band
+
+        for (int i = 0; i < TOTAL_LIVES; i++) {
+            int x = startX + i * (size + gap);
+            int y = startY;
+            boolean alive = i < lives;
+            // Heart shape (two top lobes + pointed bottom) as a polygon
+            java.awt.geom.Path2D heart = new java.awt.geom.Path2D.Double();
+            double w = size;
+            double h = size;
+            heart.moveTo(x + w / 2.0, y + h);                 // bottom tip
+            heart.curveTo(x - w * 0.1, y + h * 0.5, x + w * 0.05, y - h * 0.1, x + w / 2.0, y + h * 0.35);
+            heart.curveTo(x + w * 0.95, y - h * 0.1, x + w * 1.1, y + h * 0.5, x + w / 2.0, y + h);
+            heart.closePath();
+
+            g2.setColor(alive ? new Color(220, 40, 60) : new Color(110, 110, 110));
+            g2.fill(heart);
+            g2.setColor(alive ? new Color(150, 20, 35) : new Color(80, 80, 80));
+            g2.setStroke(new BasicStroke(2f));
+            g2.draw(heart);
+        }
     }
 
     // Draw every wall that is still present in the maze grid
