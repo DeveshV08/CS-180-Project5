@@ -50,7 +50,7 @@ class GamePanel extends JPanel implements KeyListener {
     private static final int BONNIE_MOVE_MS = 1000;
 
     // Number of levels; winning the final level ends the game
-    private static final int FINAL_LEVEL = 2;
+    private static final int FINAL_LEVEL = 3;
     // The level currently being played (1-indexed)
     private int level = 1;
 
