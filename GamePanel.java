@@ -107,6 +107,10 @@ class GamePanel extends JPanel implements KeyListener {
     // True once all orbs are collected: the game freezes and a win message shows
     private boolean gameWon = false;
 
+    // True once the player has lost all lives: the maze freezes and a lose message
+    // with a Return-to-title button is shown.
+    private boolean gameLost = false;
+
     // True while the title screen is shown (on launch and after the player dies);
     // while it is, the maze is hidden and no entities move.
     private boolean showingTitle = true;
@@ -354,6 +358,7 @@ class GamePanel extends JPanel implements KeyListener {
         charRow = PLAYER_START_ROW;
         charCol = PLAYER_START_COL;
         gameWon = false;
+        gameLost = false;
         // Cancel any pending jumpscare so a restart/start cannot be followed by a
         // stray life-loss when its timer fires.
         jumpingScare = false;
@@ -405,7 +410,10 @@ class GamePanel extends JPanel implements KeyListener {
         lives--;
         if (lives <= 0) {
             lives = 0;
-            showTitle(); // all lives lost -> game over
+            // All lives lost: freeze on the current screen with a lose message
+            // and a Return-to-title button (the same one used by the win screen).
+            gameLost = true;
+            updateButtonVisibility();
         } else {
             respawnPlayer(); // return to this level's start, items unchanged
         }
@@ -434,6 +442,7 @@ class GamePanel extends JPanel implements KeyListener {
     private void showTitle() {
         showingTitle = true;
         gameWon = false;
+        gameLost = false;
         updateButtonVisibility();
         repaint();
     }
@@ -443,6 +452,7 @@ class GamePanel extends JPanel implements KeyListener {
      */
     private void startGame() {
         showingTitle = false;
+        gameLost = false;
         lives = TOTAL_LIVES; // a fresh run starts with all lives
         startLevel(1);
         updateButtonVisibility();
@@ -455,12 +465,12 @@ class GamePanel extends JPanel implements KeyListener {
      * in-game Restart button only while actively playing (not on title/win).
      */
     private void updateButtonVisibility() {
-        boolean playing = !showingTitle && !gameWon;
+        boolean playing = !showingTitle && !gameWon && !gameLost;
         if (startButton != null) {
             startButton.setVisible(showingTitle);
         }
         if (titleButton != null) {
-            titleButton.setVisible(!showingTitle && gameWon);
+            titleButton.setVisible(!showingTitle && (gameWon || gameLost));
         }
         if (restartButton != null) {
             restartButton.setVisible(playing);
@@ -473,7 +483,7 @@ class GamePanel extends JPanel implements KeyListener {
      * only steps to an adjacent cell that stays inside the grid.
      */
     private void stepBonnie() {
-        if (showingTitle || !bonnieActive || gameWon || jumpingScare) {
+        if (showingTitle || !bonnieActive || gameWon || gameLost || jumpingScare) {
             return;
         }
         int rows = maze.getRows();
@@ -611,7 +621,7 @@ class GamePanel extends JPanel implements KeyListener {
      * if a wall or a game-over contact occurs on the first).
      */
     private void movePlayer(int dr, int dc, int wallBit) {
-        if (showingTitle || gameWon || jumpingScare) {
+        if (showingTitle || gameWon || gameLost || jumpingScare) {
             return; // title screen / game over / jumpscare: player is frozen
         }
         charFacing = angleFor(dr, dc); // turn to face the direction of travel
@@ -701,7 +711,7 @@ class GamePanel extends JPanel implements KeyListener {
      * positions are reset to their spawn locations.
      */
     private void stepEnemy() {
-        if (showingTitle || gameWon || jumpingScare) {
+        if (showingTitle || gameWon || gameLost || jumpingScare) {
             return; // title screen / game over / jumpscare: enemy is frozen
         }
         int oldER = enemyRow;
@@ -727,6 +737,9 @@ class GamePanel extends JPanel implements KeyListener {
     public void keyPressed(KeyEvent e) {
         if (showingTitle || jumpingScare) {
             return; // ignore keys on the title screen / during the jumpscare
+        }
+        if (gameLost || gameWon) {
+            return; // ignore movement keys on the win/lose screens
         }
         switch (e.getKeyCode()) {
             case KeyEvent.VK_UP:
@@ -864,6 +877,9 @@ class GamePanel extends JPanel implements KeyListener {
         if (gameWon) {
             drawWinOverlay(g2);
         }
+        if (gameLost) {
+            drawLoseOverlay(g2);
+        }
     }
 
     /*
@@ -885,6 +901,29 @@ class GamePanel extends JPanel implements KeyListener {
         g2.fillRoundRect(x - pad, y - fm.getAscent() - pad,
                 textW + pad * 2, textH + pad * 2, 20, 20);
         g2.setColor(Color.WHITE);
+        g2.drawString(text, x, y);
+    }
+
+    /*
+     * Draws the centered "You have lost!" message over the (frozen) maze once all
+     * lives are gone. The Return-to-title button (a Swing component positioned by
+     * doLayout) sits just below this text.
+     */
+    private void drawLoseOverlay(Graphics2D g2) {
+        String text = "You have lost!";
+        g2.setFont(getFont().deriveFont(Font.BOLD, 48f));
+        FontMetrics fm = g2.getFontMetrics();
+        int textW = fm.stringWidth(text);
+        int textH = fm.getHeight();
+        int x = (getWidth() - textW) / 2;
+        int y = (int) (getHeight() * 0.50) + textH / 2;
+        int pad = 20;
+
+        // Semi-transparent panel behind the text so it stays readable over the maze
+        g2.setColor(new Color(0, 0, 0, 190));
+        g2.fillRoundRect(x - pad, y - fm.getAscent() - pad,
+                textW + pad * 2, textH + pad * 2, 20, 20);
+        g2.setColor(new Color(230, 70, 70)); // red to match the lose message
         g2.drawString(text, x, y);
     }
 
