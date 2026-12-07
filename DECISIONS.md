@@ -18,15 +18,27 @@ My tests check:
 | 3 | Collision (walls block) | Run + Test |
 | 4 | Enemy movement  + first enemy chases (Freddy Fazebear) + lose condition | Eyes + Run + Test |
 | 5 | Yellow Orbs to be collected by Player | Eyes + Run + Test |
-| 6 | Implement a speed-boost power up that spawns randomly in the maze which gives a temporary speed boost to the player | eyes + run |
+| 6 | Implement a freeze powerup which stuns all enemies in place for 5 seconds (Freeze powerup replaced the originally planned speedboost powerup) | eyes + run |
 | 7 | Victory condition (collect all orbs) + restart | Run + Test |
 | 8 | Second enemy chases (Bonnie) appears in level 2, can go through walls | Test + eyes |
 | 9 | Title screen + status line | Eyes |
 | 10 | Levels 2 and 3 | test + run |
 | 11 | Animation for player and atleast one enemy + hit effect | eyes |
 | 12 | Add a 'skip' button which skips an entire level when pressed | run + test |
-| 13 | Twist, third enemy chases (Foxy) appears in level 3, 'jumpscares' player when comes in contact with player,	detect when the jumpscare triggers. | Test + run |
+| 13 | Twist, third enemy chases (Foxy) appears in level 3, 'jumpscares' player when comes in contact with player,	detect when the jumpscare triggers | Test + run |
 | 14 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. | Test + eyes + run |
+
+
+**The Tour**
+
+| Requirement | Where to see it |
+| ----------- | --------------- |
+| Title Screen | Run the game | 
+| How to Win | Collect all of the yellow orbs in all of the three levels to win (alternatively, press the button 'K' to skip each level) |
+| How to lose | Get caught three times by an enemy (you have three lives) |
+| Restarting | Click the button to go to the title screen after a win or loss, then click on the start button on the title screen |
+| Status on the screen during play | The three lives counter represented with three hearts in the top left, the level counter in the top right, and the remaining orbs counter on the top right |
+| 
 
 
 
