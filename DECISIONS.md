@@ -29,6 +29,14 @@ My tests check:
 | 14 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. | Test + eyes + run |
 
 
+**The Tour**
+
+| Requirement | Where to see it |
+| ----------- | --------------- |
+| Title Screem | Run the game | 
+| 
+
+
 
 **Entry 1 - Grid + Player Rendering**
 
