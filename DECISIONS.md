@@ -83,7 +83,7 @@ Prompt: After the player collects all of the orbs in level 1, they progress thro
 
 Result: ACCEPTED the first diff; It modified "GamePanel.java" to add a second level and make it the final level (for now), it also added the level number to the top right of the screen. It reused the existing "Enemy" sprite class to implement the second enemy (Bonnie), It made it so that any contact with any of the enemies sprite's sends the player all the way back to level 1.
 
-Verified By: ran "Main.java", upon reaching the second level, Bonnie spawns in the top right of the maze and starts chasing the player. When I stood on the opposite side of a wall from Bonnie, it phased through the wall in an attempt to catch me. Freddy and Bonnie each sent me back to the start of level 1 when they caught me.
+Verified By: ran "Main.java" and watched the window, upon reaching the second level, Bonnie spawns in the top right of the maze and starts chasing the player. When I stood on the opposite side of a wall from Bonnie, it phased through the wall in an attempt to catch me. Freddy and Bonnie each sent me back to the start of level 1 when they caught me.
 
 Went Wrong: Nothing
 
