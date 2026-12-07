@@ -26,7 +26,7 @@ My tests check:
 | 11 | Animation for player and atleast one enemy + hit effect | eyes |
 | 12 | Add a 'skip' button which skips an entire level when pressed | run + test |
 | 13 | Twist, third enemy chases (Foxy) appears in level 3, 'jumpscares' player when comes in contact with player,	detect when the jumpscare triggers | Test + run |
-| 14 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. | Test + eyes + run |
+| 14 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. Also apply a 10 second stun on Foxy before he is allowed to chase the player again | Test + eyes + run |
 
 
 **The Tour**
