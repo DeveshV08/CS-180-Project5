@@ -128,3 +128,14 @@ Result: ACCEPTED the first diff; it modified "GamePanel.java", Foxy is only acti
 Verified By: ran "Main.java" and watched the window, Foxy became active only after I had reached level 3. When Foxy caught me, his jumpscare animation played and I was stunned for 3 seconds before being allowed to move (a 3 second timer was displayed in the top right of the window), my movement keys had no effect until the countdown ended. Foxy himself was stunned for about 10 seconds before he was able to start chasing me again. When Foxy caught me I didn't lose a life.
 
 Went Wrong: Nothing.
+
+
+
+**ART CREDITS**
+
+- Freddy.png (https://www.deviantart.com/razvanandrei123/art/[Blender-FNAF]-Freddy-head-merch-render-893952660)
+- Bonnie.png (https://www.deviantart.com/brusspictures/art/FNaF-C4D-%7C-FNaF-1-Bonnie-Head-850856396)
+- Foxy.png (https://www.deviantart.com/yinyanggio1987/art/Foxy-the-Pirate-Head-Png-657470727)
+- FreddyJumpscare.gif (https://www.deviantart.com/jwgkey/art/Freddy-ucn-jumpscare-936745125)
+- BonnieJumpscare.gif (https://www.deviantart.com/rustyreddo/art/UCN-Styled-Bonnie-Jumpscare-863939491)
+- FoxyJumpscare.gif (https://tenor.com/view/fnaf-foxy-jumpscare-gif-4292255790553336821)
