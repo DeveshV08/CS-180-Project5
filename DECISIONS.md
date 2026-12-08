@@ -2,7 +2,7 @@
 **DEVESH VARADA**
 
 **Extra Feature / Twist (Foxy's Jumpscare)**
-My twist is a third enemy, called Foxy, which appears in the third and final level. It is faster than the player and when it comes in contact with the player, it stuns the player for 3 seconds, after stunning the player, Foxy is locked in place for 10 seconds before being allowed to move again, so the player has 7 seconds after regaining control before Foxy begins to chase the player again. 
+My twist is a third enemy, called Foxy, which appears in the third and final level. It is faster than the player and when it comes in contact with the player, it stuns the player for 3 seconds, after stunning the player, Foxy is locked in place for 10 seconds before being allowed to move again, so the player has 7 seconds after regaining control before Foxy begins to chase the player again. It is the only enemy that does not take a life when it catches the player.
 My tests check:
 - Player does not lose a life when caught by Foxy
 - After being caught by Foxy, a player move is still blocked just before 3 seconds and succeeds at 3 seconds.
@@ -44,7 +44,7 @@ My tests check:
 | At least three kinds of things in the world that affect play | Walls block the player and enemies (except Bonnie); Yellow orbs to be collected by the player; Freeze power-ups randomly placed within the maze which when walked on by the player applies a 5 second stun on all enemies |
 | At least three stages | There are three levels, levels 1 and 2 contain 70 orbs while level 3 contains 100. Freddy spawns from level 1 onwards, Bonnie from level 2, and Foxy only in level 3. 3 freeze power-ups in level 1 and 2 but only 1 in level 3. To progress through each level, the player has to collect all of the orbs |
 | The player character and at least one kind of opponent are animated | The player and the enemies turn to face the direction of travel. When the player is caught by an enemy, the enemy's respective jumpscare animation plays |
-| Twist | A third enemy, named Foxy, which stuns the player for 3 seconds when the player is caught. It only appears in the third and final level |
+| Twist | A third enemy, named Foxy, which stuns the player for 3 seconds when the player is caught. After stunning the player, Foxy is locked in place for 10 seconds before being allowed to move again. It only appears in the third and final level |
 
 
 
@@ -128,3 +128,14 @@ Result: ACCEPTED the first diff; it modified "GamePanel.java", Foxy is only acti
 Verified By: ran "Main.java" and watched the window, Foxy became active only after I had reached level 3. When Foxy caught me, his jumpscare animation played and I was stunned for 3 seconds before being allowed to move (a 3 second timer was displayed in the top right of the window), my movement keys had no effect until the countdown ended. Foxy himself was stunned for about 10 seconds before he was able to start chasing me again. When Foxy caught me I didn't lose a life.
 
 Went Wrong: Nothing.
+
+
+
+**ART CREDITS**
+
+- Freddy.png (https://www.deviantart.com/razvanandrei123/art/[Blender-FNAF]-Freddy-head-merch-render-893952660)
+- Bonnie.png (https://www.deviantart.com/brusspictures/art/FNaF-C4D-%7C-FNaF-1-Bonnie-Head-850856396)
+- Foxy.png (https://www.deviantart.com/yinyanggio1987/art/Foxy-the-Pirate-Head-Png-657470727)
+- FreddyJumpscare.gif (https://www.deviantart.com/jwgkey/art/Freddy-ucn-jumpscare-936745125)
+- BonnieJumpscare.gif (https://www.deviantart.com/rustyreddo/art/UCN-Styled-Bonnie-Jumpscare-863939491)
+- FoxyJumpscare.gif (https://tenor.com/view/fnaf-foxy-jumpscare-gif-4292255790553336821)
