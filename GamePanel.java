@@ -342,37 +342,37 @@ class GamePanel extends JPanel implements KeyListener {
      */
     @Override
     public void keyPressed(KeyEvent e) {
+        boolean moved = false;
         switch (e.getKeyCode()) {
             case KeyEvent.VK_UP:
             case KeyEvent.VK_W:
-                state.movePlayer(-1, 0, Maze.wallN());
-                syncScareTimer();
-                repaint();
+                moved = state.movePlayer(-1, 0, Maze.wallN());
                 break;
             case KeyEvent.VK_DOWN:
             case KeyEvent.VK_S:
-                state.movePlayer(1, 0, Maze.wallS());
-                syncScareTimer();
-                repaint();
+                moved = state.movePlayer(1, 0, Maze.wallS());
                 break;
             case KeyEvent.VK_LEFT:
             case KeyEvent.VK_A:
-                state.movePlayer(0, -1, Maze.wallW());
-                syncScareTimer();
-                repaint();
+                moved = state.movePlayer(0, -1, Maze.wallW());
                 break;
             case KeyEvent.VK_RIGHT:
             case KeyEvent.VK_D:
-                state.movePlayer(0, 1, Maze.wallE());
-                syncScareTimer();
-                repaint();
+                moved = state.movePlayer(0, 1, Maze.wallE());
                 break;
             case KeyEvent.VK_K:
                 skipLevel();
-                break;
+                return;
             default:
-                break; // ignore other keys
+                return; // ignore other keys
         }
+        if (moved) {
+            syncScareTimer();
+            // A move can end the level or win the game, so refresh the overlay
+            // buttons (e.g. reveal the Return-to-title button on victory).
+            updateButtonVisibility();
+        }
+        repaint();
     }
 
     @Override
