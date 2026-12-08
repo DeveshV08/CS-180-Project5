@@ -117,3 +117,14 @@ Verified By: ran "Main.java" and watched the window, the player and both animatr
 
 Went Wrong: Nothing.
 
+
+
+**Entry 7 - Stun player for 3 seconds & Foxy for 10 seconds when the player is caught by Foxy**
+
+Prompt: When Foxy catches the player, it applies a 3 second stun after contact with the player, Foxy itself will be unable to move for 10 seconds before being allowed to chase the player again. Use Foxy.png as the sprite and FoxyJumpscare.gif as the jumpscare animation, shrink them both to fit the size of the cell. When foxy catches the player, the player does not lose a life, the player is simply stunned for 3 seconds.
+
+Result: ACCEPTED the first diff; it modified "GamePanel.java", Foxy is only activated when the player reaches level 3, implemented a move timer so Foxy moves one cell every 0.25 seconds. Agent Animated Foxy so it always faces the direction of travel and plays its jumpscare animation when it catches the player. When caught the player is stunned for 3 seconds, and Foxy is stunned for 10 seconds.
+
+Verified By: ran "Main.java" and watched the window, Foxy became active only after I reached level 3. When Foxy caught me, his jumpscare animation played and I was stunned for 3 seconds before being allowed to move (a 3 second timer was displayed in the top right of the window), my movement keys had no effect until the countdown ended. Foxy himself was stunned for about 10 seconds before he was able to start chasing me again. When Foxy caught me I didn't lose a life.
+
+Went Wrong: Nothing.
