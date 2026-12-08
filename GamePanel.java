@@ -27,6 +27,8 @@ class GamePanel extends JPanel implements KeyListener {
     private final Enemy enemy;
     // Second enemy sprite (draws Bonnie.png), active from level 2; can pass walls
     private final Enemy bonnie;
+    // Third enemy sprite (draws Foxy.png), active only on the final level; fast
+    private final Enemy foxy;
     // Sprites drawn through the generic Sprite interface (kept for extensibility)
     private final ArrayList<Sprite> sprites;
     // Button (top-left) that restarts the level, resetting everything to defaults
@@ -46,12 +48,21 @@ class GamePanel extends JPanel implements KeyListener {
     private static final int ENEMY_MOVE_MS = 500;
     // Image used for the second enemy (Bonnie), active from level 2 onward
     private static final String BONNIE_IMAGE = "Bonnie.png";
+    // Image used for the third enemy (Foxy), active only on the final level
+    private static final String FOXY_IMAGE = "Foxy.png";
     // Animated jumpscare GIFs shown (instead of the shake) when each enemy catches
     // the player.
     private static final String FREDDY_SCARE_GIF = "FreddyJumpscare.gif";
     private static final String BONNIE_SCARE_GIF = "BonnieJumpscare.gif";
+    private static final String FOXY_SCARE_GIF = "FoxyJumpscare.gif";
     // How often (milliseconds) Bonnie takes one autonomous wall-phasing step
     private static final int BONNIE_MOVE_MS = 1000;
+    // How often (milliseconds) Foxy takes one autonomous step (very fast)
+    private static final int FOXY_MOVE_MS = 250;
+    // How long (milliseconds) the player is stunned after Foxy catches them
+    private static final long FOXY_PLAYER_STUN_MS = 3000;
+    // How long (milliseconds) Foxy is unable to chase after catching the player
+    private static final long FOXY_COOLDOWN_MS = 10000;
 
     // Number of levels; winning the final level ends the game
     private static final int FINAL_LEVEL = 3;
@@ -68,6 +79,14 @@ class GamePanel extends JPanel implements KeyListener {
     private int bonnieRow = 0;
     private int bonnieCol = 0;
     private boolean bonnieActive = false;
+    // Current cell of Foxy and whether it is on the board this level (final only)
+    private int foxyRow = 0;
+    private int foxyCol = 0;
+    private boolean foxyActive = false;
+    // Wall-clock time (ms) until which Foxy is on cooldown and cannot chase
+    private long foxyCooldownUntilMs = 0L;
+    // Wall-clock time (ms) until which the player is stunned and cannot move
+    private long playerStunUntilMs = 0L;
 
     // Cell where the character starts (top-left corner)
     private static final int PLAYER_START_ROW = 0;
@@ -125,6 +144,7 @@ class GamePanel extends JPanel implements KeyListener {
     private double charFacing = 0.0;
     private double enemyFacing = 0.0;
     private double bonnieFacing = 0.0;
+    private double foxyFacing = 0.0;
 
     // How long (ms) the enemy shakes on screen when it catches the player before
     // the game continues (losing a life / respawning).
@@ -132,12 +152,13 @@ class GamePanel extends JPanel implements KeyListener {
     // True while the jumpscare shake is playing: all timers and input are frozen
     // and the maze stays still.
     private boolean jumpingScare = false;
-    // Which enemy is playing the jumpscare: 0 = Freddy, 1 = Bonnie.
+    // Which enemy is playing the jumpscare: 0 = Freddy, 1 = Bonnie, 2 = Foxy.
     private int jumpscareEnemy = 0;
     // Animated jumpscare GIFs (loaded as Image so drawImage with an observer plays
     // their frames). Null if a file could not be loaded; the shake is the fallback.
     private final java.awt.Image freddyScare;
     private final java.awt.Image bonnieScare;
+    private final java.awt.Image foxyScare;
     // One-shot Swing timer that ends the jumpscare after JUMPSCARE_MS.
     private javax.swing.Timer jumpscareTimer;
     // Reused RNG for the violent shake jitter.
@@ -204,10 +225,13 @@ class GamePanel extends JPanel implements KeyListener {
         this.sprites.add(this.enemy);
         this.bonnie = new Enemy(BONNIE_IMAGE);
         this.sprites.add(this.bonnie);
+        this.foxy = new Enemy(FOXY_IMAGE);
+        this.sprites.add(this.foxy);
 
         // Load the animated jumpscare GIFs (null if the file is missing)
         this.freddyScare = loadGif(FREDDY_SCARE_GIF);
         this.bonnieScare = loadGif(BONNIE_SCARE_GIF);
+        this.foxyScare = loadGif(FOXY_SCARE_GIF);
 
         // Enemy always spawns at the cell furthest from the player
         spawnEnemy();
@@ -259,6 +283,14 @@ class GamePanel extends JPanel implements KeyListener {
         new Timer(BONNIE_MOVE_MS, e -> {
             if (!jumpingScare) {
                 stepBonnie();
+            }
+            repaint();
+        }).start();
+
+        // Foxy moves on its own, one cell every 250 ms (final level only)
+        new Timer(FOXY_MOVE_MS, e -> {
+            if (!jumpingScare) {
+                stepFoxy();
             }
             repaint();
         }).start();
@@ -366,6 +398,16 @@ class GamePanel extends JPanel implements KeyListener {
     }
 
     /*
+     * Places Foxy at the bottom-left corner cell. Foxy only appears on the final
+     * level. Its chase cooldown is cleared so it begins chasing immediately.
+     */
+    private void spawnFoxy() {
+        this.foxyRow = maze.getRows() - 1;
+        this.foxyCol = 0;
+        this.foxyCooldownUntilMs = 0L;
+    }
+
+    /*
      * Sets up a fresh play of the given level: same maze layout, but the player,
      * enemy, and all orbs/boosts are reset and re-scattered. Bonnie joins from
      * level 2 onward. The win overlay is cleared.
@@ -383,6 +425,9 @@ class GamePanel extends JPanel implements KeyListener {
             jumpscareTimer.stop();
         }
         freezeUntilMs = 0L;
+        // Clear any lingering Foxy cooldown / player stun when a (re)start happens
+        foxyCooldownUntilMs = 0L;
+        playerStunUntilMs = 0L;
         orbsRemaining = orbsForLevel(lvl);
         for (int i = 0; i < MAX_ORB_COUNT; i++) {
             orbAlive[i] = false;
@@ -396,6 +441,11 @@ class GamePanel extends JPanel implements KeyListener {
         if (bonnieActive) {
             spawnBonnie();
         }
+        // Place Foxy only on the final level (also before spawns to avoid overlap)
+        foxyActive = (lvl >= FINAL_LEVEL);
+        if (foxyActive) {
+            spawnFoxy();
+        }
         spawnOrbs();
         spawnFreezes();
         repaint();
@@ -404,8 +454,9 @@ class GamePanel extends JPanel implements KeyListener {
     /*
      * Called when an enemy catches the player. Instead of resolving immediately,
      * it freezes the screen and plays a brief jumpscare shake on the catching
-     * enemy (0 = Freddy, 1 = Bonnie). The real consequence (lose a life / respawn
-     * / game over) is applied by endJumpscare() once the shake finishes.
+     * enemy (0 = Freddy, 1 = Bonnie, 2 = Foxy). The real consequence (lose a life
+     * / respawn / game over, or Foxy's stun + cooldown) is applied by
+     * endJumpscare() once the shake finishes.
      */
     private void resetPositions(int whichEnemy) {
         if (jumpingScare) {
@@ -418,12 +469,25 @@ class GamePanel extends JPanel implements KeyListener {
     }
 
     /*
-     * Runs after the jumpscare shake has played: the player loses one life. With
-     * lives remaining they return to the current level's start (orbs/power-ups
-     * untouched); only after all lives are lost does the game end (title screen).
+     * Runs after the jumpscare shake has played. If Foxy was the catcher the
+     * player is simply stunned for FOXY_PLAYER_STUN_MS and Foxy is put on a
+     * FOXY_COOLDOWN_MS chase cooldown (no life is lost). Otherwise (Freddy or
+     * Bonnie) the player loses one life: with lives remaining they return to the
+     * current level's start (orbs/power-ups untouched); only after all lives are
+     * lost does the game end.
      */
     private void endJumpscare() {
         jumpingScare = false;
+        if (jumpscareEnemy == 2) {
+            // Foxy: no life lost. Stun the player and rest Foxy for a while.
+            playerStunUntilMs = System.currentTimeMillis() + FOXY_PLAYER_STUN_MS;
+            foxyCooldownUntilMs = System.currentTimeMillis() + FOXY_COOLDOWN_MS;
+            repaint();
+            return;
+        }
+        // Caught by Freddy or Bonnie: the player effectively dies, so any
+        // lingering Foxy stun is cleared along with the life loss.
+        playerStunUntilMs = 0L;
         lives--;
         if (lives <= 0) {
             lives = 0;
@@ -449,7 +513,20 @@ class GamePanel extends JPanel implements KeyListener {
         if (bonnieActive) {
             spawnBonnie();
         }
+        if (foxyActive) {
+            spawnFoxy();
+        }
         repaint();
+    }
+
+    // True while the player is stunned by Foxy and cannot move
+    private boolean isPlayerStunned() {
+        return System.currentTimeMillis() < playerStunUntilMs;
+    }
+
+    // True while Foxy is on its post-catch chase cooldown and cannot move
+    private boolean isFoxyCoolingDown() {
+        return System.currentTimeMillis() < foxyCooldownUntilMs;
     }
 
     /*
@@ -543,6 +620,33 @@ class GamePanel extends JPanel implements KeyListener {
     }
 
     /*
+     * Moves Foxy one cell toward the player along a shortest path (it respects
+     * the maze walls, like Freddy). Foxy is only on the board on the final level.
+     * It does not move while all enemies are frozen (freeze power-up) or while it
+     * is on its own post-catch chase cooldown. On contact it triggers a jumpscare;
+     * the consequence (player stun + Foxy cooldown, no life lost) is applied by
+     * endJumpscare().
+     */
+    private void stepFoxy() {
+        if (showingTitle || !foxyActive || gameWon || gameLost || jumpingScare
+                || isFrozen() || isFoxyCoolingDown()) {
+            return; // stunned (freeze) or resting (cooldown): Foxy cannot move/catch
+        }
+        int oldFR = foxyRow;
+        int oldFC = foxyCol;
+        int[] next = maze.nextStepToward(foxyRow, foxyCol, charRow, charCol);
+        foxyRow = next[0];
+        foxyCol = next[1];
+        foxyFacing = angleFor(foxyRow - oldFR, foxyCol - oldFC);
+        // Contact: Foxy lands on the player, or they swapped cells this step
+        boolean sameCell = (foxyRow == charRow && foxyCol == charCol);
+        boolean swapped = (oldFR == charRow && oldFC == charCol);
+        if (sameCell || swapped) {
+            resetPositions(2); // Foxy caught the player -> stun, no life lost
+        }
+    }
+
+    /*
      * Places ORB_COUNT orbs in randomly chosen, distinct maze cells. Cells are
      * the in-bounds grid squares themselves (walls live on the edges between
      * cells, never in a cell), so any valid (row, col) is guaranteed to be inside
@@ -590,6 +694,9 @@ class GamePanel extends JPanel implements KeyListener {
             return true;
         }
         if (bonnieActive && r == bonnieRow && c == bonnieCol) {
+            return true;
+        }
+        if (foxyActive && r == foxyRow && c == foxyCol) {
             return true;
         }
         for (int i = 0; i < MAX_ORB_COUNT; i++) {
@@ -644,6 +751,9 @@ class GamePanel extends JPanel implements KeyListener {
         if (showingTitle || gameWon || gameLost || jumpingScare) {
             return; // title screen / game over / jumpscare: player is frozen
         }
+        if (isPlayerStunned()) {
+            return; // stunned by Foxy: the player cannot move for a few seconds
+        }
         charFacing = angleFor(dr, dc); // turn to face the direction of travel
         int levelAtStart = level;
         if (maze.hasWall(charRow, charCol, wallBit)) {
@@ -667,6 +777,9 @@ class GamePanel extends JPanel implements KeyListener {
                 resetPositions(0); // Freddy caught the player
             } else if (bonnieActive && bonnieRow == charRow && bonnieCol == charCol) {
                 resetPositions(1); // Bonnie caught the player
+            } else if (foxyActive && !isFoxyCoolingDown()
+                    && foxyRow == charRow && foxyCol == charCol) {
+                resetPositions(2); // Foxy caught the player -> stun (no life lost)
             }
         }
         repaint();
@@ -888,10 +1001,27 @@ class GamePanel extends JPanel implements KeyListener {
             }
         }
 
+        // Draw Foxy (final level only) at its cell center, aspect-fit to cell
+        if (foxyActive) {
+            double fx = MARGIN + foxyCol * cw + cw / 2.0;
+            double fy = HEADER_HEIGHT + foxyRow * ch + ch / 2.0;
+            foxy.setCellSize(fitW, fitH);
+            foxy.setFacing(foxyFacing);
+            if (jumpingScare && jumpscareEnemy == 2) {
+                if (!drawScareGif(g2, foxyScare, fx, fy, cw, ch)) {
+                    foxy.setCellSize((int) (fitW * 1.6), (int) (fitH * 1.6));
+                    foxy.draw(g2, fx + shakeX, fy + shakeY, getWidth(), getHeight());
+                }
+            } else {
+                foxy.draw(g2, fx, fy, getWidth(), getHeight());
+            }
+        }
+
         drawOrbs(g2, cw, ch);
         drawFreezes(g2, cw, ch);
         drawOrbCounter(g2);
         drawHearts(g2);
+        drawStunIndicator(g2);
         drawFreezeIndicator(g2);
 
         if (gameWon) {
@@ -980,7 +1110,8 @@ class GamePanel extends JPanel implements KeyListener {
             "Move with the arrow keys or W, A, S, and D.",
             "Collect all the orbs to clear the maze.",
             "Grab a snowflake to freeze all enemies in place for 5 seconds.",
-            "Avoid the animatronics: Freddy, and Bonnie from level 2 onward.",
+            "Avoid the animatronics: Freddy, Bonnie from level 2 onward,",
+            "and Foxy on level 3. If Foxy catches you, you are stunned briefly.",
             "Press K to skip the current level."
         };
         int lineY = (int) (h * 0.46);
@@ -1004,7 +1135,35 @@ class GamePanel extends JPanel implements KeyListener {
         }
     }
 
-    // Show an active-freeze indicator (with remaining seconds) under the counter
+    /*
+     * Shows a countdown of how long the player is still stunned by Foxy. The box
+     * sits in the top-right corner, directly under the orb counter.
+     */
+    private void drawStunIndicator(Graphics2D g2) {
+        long remaining = playerStunUntilMs - System.currentTimeMillis();
+        if (remaining <= 0) {
+            return; // player not stunned
+        }
+        String text = "STUNNED " + String.format("%.1fs", remaining / 1000.0);
+        g2.setFont(getFont().deriveFont(Font.BOLD, 18f));
+        FontMetrics fm = g2.getFontMetrics();
+        int textW = fm.stringWidth(text);
+        int pad = 8;
+        int boxW = textW + pad * 2;
+        int boxH = fm.getHeight() + pad;
+        int boxX = getWidth() - boxW - 10;
+        int boxY = 50; // directly under the orb counter box
+
+        g2.setColor(new Color(150, 0, 0, 200));
+        g2.fillRoundRect(boxX, boxY, boxW, boxH, 12, 12);
+        g2.setColor(Color.WHITE);
+        g2.drawString(text, boxX + pad, boxY + pad + fm.getAscent());
+    }
+
+    /*
+     * Shows an active-freeze indicator (with remaining seconds) in the header
+     * band, to the LEFT of the stun timer, so it never overlaps the maze.
+     */
     private void drawFreezeIndicator(Graphics2D g2) {
         long remaining = freezeUntilMs - System.currentTimeMillis();
         if (remaining <= 0) {
@@ -1017,8 +1176,11 @@ class GamePanel extends JPanel implements KeyListener {
         int pad = 8;
         int boxW = textW + pad * 2;
         int boxH = fm.getHeight() + pad;
-        int boxX = getWidth() - boxW - 10;
-        int boxY = 10 + fm.getHeight() + 30; // below the orb counter box
+        // Reserve space on the right for the stun timer and place this box to
+        // its left, on the same row (inside the header band, not the maze).
+        int stunReserve = 180;
+        int boxX = getWidth() - boxW - 10 - stunReserve;
+        int boxY = 50;
 
         g2.setColor(new Color(0, 60, 160, 200));
         g2.fillRoundRect(boxX, boxY, boxW, boxH, 12, 12);
