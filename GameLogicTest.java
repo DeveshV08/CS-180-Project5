@@ -277,4 +277,183 @@ class GameLogicTest {
         assertEquals(expected[0], s.foxyRow(), "Foxy stepped toward the player at 10,000 ms (row)");
         assertEquals(expected[1], s.foxyCol(), "Foxy stepped toward the player at 10,000 ms (column)");
     }
+
+    // ---- Test 11: collecting a freeze stops enemies until exactly 5,000 ms ----
+    @Test
+    void freezePickupStopsActiveEnemiesUntilFiveSeconds() {
+        final long base = 1000L;
+        final long[] t = { base };
+        // Reach the final level (all three enemies active) but KEEP the freeze
+        // power-up that startLevel scattered, while removing orbs so a step can
+        // never trip a win.
+        GameState s = freshLevel1();
+        s.skipLevel(); // -> level 2
+        s.skipLevel(); // -> level 3 (Freddy, Bonnie, and Foxy all active)
+        s.clearOrbs();
+        s.setClock(() -> t[0]);
+        Maze maze = s.maze();
+
+        // Locate the freeze power-up on the board via the model's read-only getters.
+        int fr = -1;
+        int fc = -1;
+        for (int i = 0; i < s.freezeCount(); i++) {
+            if (s.freezeAlive(i)) {
+                fr = s.freezeRow(i);
+                fc = s.freezeCol(i);
+                break;
+            }
+        }
+        assertTrue(fr >= 0, "a freeze power-up should be on the board");
+
+        // Stand the player on an open neighbour of the freeze and step onto it, so
+        // the pickup happens through normal movement.
+        int[] d = openDirInto(maze, fr, fc);
+        s.setChar(fr - d[0], fc - d[1]);
+        s.movePlayer(d[0], d[1], d[2]);
+
+        assertEquals(fr, s.charRow(), "player stepped onto the freeze cell (row)");
+        assertEquals(fc, s.charCol(), "player stepped onto the freeze cell (column)");
+        assertTrue(s.isFrozen(), "the collected freeze is now active");
+
+        // The player is NOT frozen by their own pickup -> they can still move.
+        int beforeR = s.charRow();
+        int beforeC = s.charCol();
+        int[] go = openDir(maze, beforeR, beforeC);
+        assertTrue(s.movePlayer(go[0], go[1], go[2]),
+                "the player can still move while enemies are frozen");
+
+        // Record each active enemy's position, then attempt a step at 4,999 ms.
+        int er = s.enemyRow();
+        int ec = s.enemyCol();
+        int br = s.bonnieRow();
+        int bc = s.bonnieCol();
+        int xr = s.foxyRow();
+        int xc = s.foxyCol();
+
+        t[0] = base + 4999L;
+        s.stepEnemy();
+        s.stepBonnie();
+        s.stepFoxy();
+        assertEquals(er, s.enemyRow(), "Freddy stays put at 4,999 ms (row)");
+        assertEquals(ec, s.enemyCol(), "Freddy stays put at 4,999 ms (column)");
+        assertEquals(br, s.bonnieRow(), "Bonnie stays put at 4,999 ms (row)");
+        assertEquals(bc, s.bonnieCol(), "Bonnie stays put at 4,999 ms (column)");
+        assertEquals(xr, s.foxyRow(), "Foxy stays put at 4,999 ms (row)");
+        assertEquals(xc, s.foxyCol(), "Foxy stays put at 4,999 ms (column)");
+
+        // At exactly 5,000 ms the freeze has lapsed -> every enemy moves again.
+        t[0] = base + 5000L;
+        assertFalse(s.isFrozen(), "the freeze window has expired at 5,000 ms");
+        s.stepEnemy();
+        s.stepBonnie();
+        s.stepFoxy();
+        assertTrue(s.enemyRow() != er || s.enemyCol() != ec,
+                "Freddy resumes chasing at 5,000 ms");
+        assertTrue(s.bonnieRow() != br || s.bonnieCol() != bc,
+                "Bonnie resumes chasing at 5,000 ms");
+        assertTrue(s.foxyRow() != xr || s.foxyCol() != xc,
+                "Foxy resumes chasing at 5,000 ms");
+    }
+
+    // ---- Test 12: Bonnie phases through an interior wall ---------------------
+    @Test
+    void bonnieCrossesAnInteriorWall() {
+        GameState s = freshLevel1();
+        s.skipLevel(); // -> level 2 so Bonnie is active
+        s.clearOrbs();
+        s.clearFreezes();
+        Maze maze = s.maze();
+        int rows = maze.getRows();
+        int cols = maze.getCols();
+
+        // Find an interior pair of horizontally adjacent cells separated by a wall,
+        // keeping the whole setup at least one cell away from every outer edge.
+        int r = -1;
+        int c = -1;
+        outer:
+        for (int rr = 1; rr <= rows - 2; rr++) {
+            for (int cc = 1; cc + 2 <= cols - 2; cc++) {
+                if (maze.hasWall(rr, cc, Maze.wallE())) {
+                    r = rr;
+                    c = cc;
+                    break outer;
+                }
+            }
+        }
+        assertTrue(r >= 0, "expected an interior east/west wall away from the border");
+
+        // Player two cells to the right on the same row; Bonnie just past the wall.
+        s.setChar(r, c + 2);
+        s.setBonnie(r, c, true);
+
+        // Confirm the wall the player would have to respect really is there.
+        assertTrue(maze.hasWall(r, c, Maze.wallE()),
+                "sanity: a wall separates Bonnie's cell from the next cell over");
+
+        int bRow0 = s.bonnieRow();
+        int bCol0 = s.bonnieCol();
+        s.stepBonnie();
+
+        // Bonnie ignores walls, so she should have crossed onto the next cell.
+        assertEquals(bRow0, s.bonnieRow(), "Bonnie stayed on the same row");
+        assertTrue(s.bonnieCol() != bCol0,
+                "Bonnie moved across the interior wall toward the player");
+        assertEquals(c + 1, s.bonnieCol(),
+                "Bonnie crossed exactly the cell the wall blocked");
+    }
+
+    // ---- Test 13: restarting after a loss begins a fresh level-1 game --------
+    @Test
+    void restartAfterLossBeginsFreshGame() {
+        GameState s = freshLevel1();
+        s.skipLevel(); // -> level 2
+        s.clearOrbs();
+        s.clearFreezes();
+        Maze maze = s.maze();
+
+        // Lose the last life on level 2: one life, then a Freddy catch resolves.
+        s.setLives(1);
+        int[] d = openDir(maze, s.charRow(), s.charCol());
+        s.setEnemy(s.charRow() + d[0], s.charCol() + d[1]);
+        s.movePlayer(d[0], d[1], d[2]); // contact -> jumpscare
+        s.endJumpscare();               // resolve -> last life lost
+        assertTrue(s.gameLost(), "sanity: the game is in the lost state");
+        assertEquals(0, s.lives(), "sanity: no lives remain after the loss");
+
+        // Use the exact action the on-screen Restart button performs.
+        s.resetGame();
+
+        assertEquals(1, s.level(), "a fresh game starts on level 1");
+        assertEquals(3, s.lives(), "the three starting lives are restored");
+        assertEquals(70, s.orbsRemaining(),
+                "the level-1 orb count (70) is restored");
+        assertFalse(s.gameLost(), "the loss flag is cleared");
+        assertFalse(s.gameWon(), "the win flag is clear");
+        assertTrue(s.isPlaying(), "the fresh game is actively playable");
+
+        // Player movement works again on the new game.
+        int[] go = openDir(maze, s.charRow(), s.charCol());
+        int beforeR = s.charRow();
+        int beforeC = s.charCol();
+        assertTrue(s.movePlayer(go[0], go[1], go[2]),
+                "movement works after the restart");
+        assertTrue(s.charRow() != beforeR || s.charCol() != beforeC,
+                "the player actually moved to a new cell");
+    }
+
+    // Returns a direction {dr, dc, bit} whose TARGET cell is (tr, tc), i.e. a move
+    // from (tr - dr, tc - dc) into (tr, tc) that is not blocked by a wall.
+    private static int[] openDirInto(Maze maze, int tr, int tc) {
+        for (int[] d : DIRS) {
+            int nr = tr - d[0];
+            int nc = tc - d[1];
+            if (nr < 0 || nc < 0 || nr >= maze.getRows() || nc >= maze.getCols()) {
+                continue;
+            }
+            if (!maze.hasWall(nr, nc, d[2])) {
+                return d;
+            }
+        }
+        throw new IllegalStateException("expected an open neighbour into " + tr + "," + tc);
+    }
 }
