@@ -594,30 +594,38 @@ class GamePanel extends JPanel implements KeyListener {
 
         // Title
         g2.setColor(new Color(255, 200, 60));
-        g2.setFont(getFont().deriveFont(Font.BOLD, 54f));
+        g2.setFont(getFont().deriveFont(Font.BOLD, 50f));
         FontMetrics tfm = g2.getFontMetrics();
         String title = "Animatronic Maze";
-        g2.drawString(title, (w - tfm.stringWidth(title)) / 2, (int) (h * 0.26));
+        g2.drawString(title, (w - tfm.stringWidth(title)) / 2, (int) (h * 0.18));
 
         // Controls information
         g2.setColor(Color.WHITE);
         g2.setFont(getFont().deriveFont(Font.BOLD, 22f));
         FontMetrics cfm = g2.getFontMetrics();
         String heading = "How to play";
-        g2.drawString(heading, (w - cfm.stringWidth(heading)) / 2, (int) (h * 0.38));
+        g2.drawString(heading, (w - cfm.stringWidth(heading)) / 2, (int) (h * 0.29));
 
-        g2.setFont(getFont().deriveFont(Font.PLAIN, 18f));
+        g2.setFont(getFont().deriveFont(Font.PLAIN, 16f));
         FontMetrics lfm = g2.getFontMetrics();
         String[] lines = {
             "Move with the arrow keys or W, A, S, and D.",
-            "Collect all the orbs to clear the maze.",
-            "Grab a snowflake to freeze all enemies in place for 7 seconds.",
-            "Avoid the animatronics: Freddy, Bonnie from level 2 onward,",
-            "and Foxy on level 3. If Foxy catches you, you are stunned briefly.",
-            "Press K to skip the current level."
+            "Collect all the orbs to clear the maze. Press K to skip a level.",
+            "You have 3 lives in total; the game ends when you lose all 3.",
+            "Freddy and Bonnie each take one life when they catch you.",
+            "Foxy stuns you for 3 seconds when he catches you (no life lost).",
+            "Freddy is on every level, Bonnie from level 2, Foxy on level 3.",
+            "Bonnie is the only enemy that can pass straight through walls.",
+            "Grab a snowflake to freeze all enemies in place for 7 seconds."
         };
-        int lineY = (int) (h * 0.46);
-        int lineGap = lfm.getHeight() + 6;
+        int lineGap = lfm.getHeight() + 4;
+        // Centre the block of instructions in the band between the heading and the
+        // Start button (which doLayout pins at h * 0.80) so it always fits.
+        int bandTop = (int) (h * 0.33);
+        int bandBottom = (int) (h * 0.78);
+        int blockH = lines.length * lineGap;
+        int lineY = bandTop + Math.max(lfm.getAscent(), (bandBottom - bandTop - blockH) / 2)
+                + lfm.getAscent();
         for (String line : lines) {
             g2.drawString(line, (w - lfm.stringWidth(line)) / 2, lineY);
             lineY += lineGap;
