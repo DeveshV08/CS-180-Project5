@@ -36,7 +36,7 @@ My tests check:
 | Title Screen | Run the game | 
 | How to Win | Collect all of the yellow orbs in all of the three levels to win (alternatively, press the button 'K' to skip each level) |
 | How to lose | Get caught three times by an enemy (you have three lives), only getting caught by Freddy and Bonnie takes a life, Foxy simply stuns the player for 3 seconds |
-| Restarting | Click the button to go to the title screen after a win or loss, then click on the start button on the title screen |
+| Restarting | Click the button to go to the title screen after a win or loss, then click on the start button on the title screen. Alternatively, click on the "Play Again" button after either losing all 3 lives or beating all 3 levels |
 | Status on the screen during play | The three lives counter represented with three hearts in the top left, the level counter in the top right, and the remaining orbs counter on the top right |
 | Skip button | Press the button 'K' to skip each level, pressing 'K' on the last level automatically wins the game and shows the victory screen |
 | A player character with player controls | Move with arrow keys or WASD |
@@ -85,9 +85,9 @@ Went Wrong: Nothing.
 
 **Entry 4 - Victory condition (collect all orbs) + restart** (Step 7)
 
-Prompt: The player wins when all of the orbs have been collected, after this happens the game stops and the text "Congrats! You have beaten the game" pops up on screen with the maze as the background, all of the enemies and the player freezes. Add a restart button on the top left which when clicked on restarts the level completely, everything goes back to default
+Prompt: The player wins when all of the orbs have been collected, after this happens the game stops and the text "Congrats! You have beaten the game" pops up on screen with the maze as the background, all of the enemies and the player freezes. Add a restart button on the top left which when clicked on restarts the game completely, everything goes back to default
 
-Result: ACCEPTED the first diff; Modified "GamePanel.java" to continously check whether there are any remaining orbs, when the number of orbs is 0 it freezes both the enemy and the player and shows a win overlay. It also added a restart button which resets all entities to default for the level.
+Result: ACCEPTED the first diff; Modified "GamePanel.java" to continously check whether there are any remaining orbs, when the number of orbs is 0 it freezes both the enemy and the player and shows a win overlay. It also added a restart button which resets all entities to default for the entire game.
 
 Verified By: ran "Main.java" and watched the window. After I collected all of the yellow orbs, the game froze (both the player and enemy froze) and a win overlay appeared with the text "Congrats! You have beaten the game". The restart button is in the top left which when clicked at any time restarted the game, the player and enemy went back to their original cell and all the yellow orbs and power-ups were randomly placed in the maze.
 
