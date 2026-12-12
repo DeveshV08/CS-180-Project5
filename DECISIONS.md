@@ -24,7 +24,7 @@ My tests check:
 | 9 | Title screen + status line | Eyes |
 | 10 | Levels 2 and 3 | test + run |
 | 11 | Animation for player and atleast one enemy + hit effect | eyes |
-| 12 | Add a 'skip' button which skips an entire level when pressed | run + test |
+| 12 | Add a 'skip' button which skips an entire level when pressed ('K') | run + test |
 | 13 | Implement a 3 lives system, when caught by either Freddy or Bonnie the player loses a life, only when the player loses all 3 lives does the game end | Test + run |
 | 14 | Twist, third enemy chases (Foxy) appears in level 3, 'jumpscares' player when comes in contact with player,	detect when the jumpscare triggers | Test + run |
 | 15 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. Also apply a 10 second stun on Foxy before he is allowed to chase the player again | Test + eyes + run |
