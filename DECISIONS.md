@@ -38,9 +38,9 @@ My tests check:
 | How to lose | Get caught three times by an enemy (you have three lives), only getting caught by Freddy and Bonnie takes a life, Foxy simply stuns the player for 3 seconds |
 | Restarting | Click the button to go to the title screen after a win or loss, then click on the start button on the title screen |
 | Status on the screen during play | The three lives counter represented with three hearts in the top left, the level counter in the top right, and the remaining orbs counter on the top right |
-| Skip button | Press the button 'K' to skip each level |
+| Skip button | Press the button 'K' to skip each level, pressing 'K' on the last level automatically wins the game and shows the victory screen |
 | A player character with player controls | Move with arrow keys or WASD |
-| At least two kinds of opponents or hazards that move on their own and behave differently | Freddy appears from level 1 onwards and chases the player, Bonnie appears from level 2 onwards and chases the player but can go through walls, finally, Foxy appears only in level 3 and applies a 3 second stun on the player when the player is caught |
+| At least two kinds of opponents or hazards that move on their own and behave differently | Freddy appears from level 1 onwards and chases the player, Bonnie appears from level 2 onwards and chases the player but can go through walls, finally, (TWIST) Foxy appears only in level 3 and applies a 3 second stun on the player when the player is caught |
 | At least three kinds of things in the world that affect play | Walls block the player and enemies (except Bonnie); Yellow orbs to be collected by the player; Freeze power-ups randomly placed within the maze which when walked on by the player applies a 5 second stun on all enemies |
 | At least three stages | There are three levels, levels 1 and 2 contain 70 orbs while level 3 contains 100. Freddy spawns from level 1 onwards, Bonnie from level 2, and Foxy only in level 3. 3 freeze power-ups in level 1 and 2 but only 1 in level 3. To progress through each level, the player has to collect all of the orbs |
 | The player character and at least one kind of opponent are animated | The player and the enemies turn to face the direction of travel. When the player is caught by an enemy, the enemy's respective jumpscare animation plays |
@@ -48,7 +48,7 @@ My tests check:
 
 
 
-**Entry 1 - Grid + Player Rendering**
+**Entry 1 - Grid + Player Rendering** (Step 1)
 
 Prompt: Using the starter code provided, make a java swing maze game, create a character, make sure both render, nothing else for now
 
@@ -59,7 +59,7 @@ Verified By: ran "Main.java", the maze was split into two and there were multipl
 Went wrong: Spec gap, my first prompt asked for a maze and a character that both rendered, it didnt specify that every corridor had to be reachable or that I wanted alternative escape routes. The agent incorrectly rendered the maze, I found two disconnected areas, Told it to make sure there are no dead-ends and no part of the maze is disconnected with another, it re-rendered the maze correctly, so I accepted the second diff.
 
 
-**Entry 2 - WASD / Arrow Key movement**
+**Entry 2 - WASD / Arrow Key movement** (Step 2)
 
 Prompt: Add a KeyListener so the arrow keys and WASD move the player sprite one cell per press.
 
@@ -71,7 +71,7 @@ Went Wrong: Nothing.
 
 
 
-**Entry 3 - Enemy Movement + first enemy chases (Freddy Fazebear) + lose condition**
+**Entry 3 - Enemy Movement + first enemy chases (Freddy Fazebear) + lose condition** (Step 4)
 
 Prompt: Use Freddy.jpg as the sprite for the first enemy, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. it always spawns at the furthest cell from the player and it moves one cell at a time, when it comes in contact with the player sprite, the game ends, for the time being just reset the player and enemy positions to signify game over. The enemy moves on its own, and it moves on every 0.5 second interval.
 
@@ -83,19 +83,19 @@ Went Wrong: Nothing.
 
 
 
-**Entry 4 - Victory condition (collect all orbs) + restart**
+**Entry 4 - Victory condition (collect all orbs) + restart** (Step 7)
 
 Prompt: The player wins when all of the orbs have been collected, after this happens the game stops and the text "Congrats! You have beaten the game" pops up on screen with the maze as the background, all of the enemies and the player freezes. Add a restart button on the top left which when clicked on restarts the level completely, everything goes back to default
 
 Result: ACCEPTED the first diff; Modified "GamePanel.java" to continously check whether there are any remaining orbs, when the number of orbs is 0 it freezes both the enemy and the player and shows a win overlay. It also added a restart button which resets all entities to default for the level.
 
-Verified By: ran "Main.java" and watched the window. After I collected all of the yellow orbs, the game froze (both the player and enemy froze) and a win overlay appeared with the text "Congrats! You have beaten the game". The restart button is in the top left which when clicked at any time restarted the level, the player and enemy went back to their original cell and all the yellow orbs and power-ups were randomly placed in the maze.
+Verified By: ran "Main.java" and watched the window. After I collected all of the yellow orbs, the game froze (both the player and enemy froze) and a win overlay appeared with the text "Congrats! You have beaten the game". The restart button is in the top left which when clicked at any time restarted the game, the player and enemy went back to their original cell and all the yellow orbs and power-ups were randomly placed in the maze.
 
 Went Wrong: Nothing.
 
 
 
-**Entry 5 - Second enemy chases (Bonnie) appears in level 2, can go through walls**
+**Entry 5 - Second enemy chases (Bonnie) appears in level 2, can go through walls** (Step 8)
 
 Prompt: After the player collects all of the orbs in level 1, they progress through to level 2, only after they collect all of the orbs in level 2 they win the game, level 2 keeps the same layout as level 1 but the orbs and powerup placements stay randomized, From level 2 onwards there is a second enemy which uses Bonnie.png as its sprite, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. Bonnie is the only enemy that can go through walls , but it cannot leave the maze confinements. it moves one cell at a time on every 1 second intervals, when any of the enemy's sprite comes in contact with the player's sprite, the game resets to level 1.
 
@@ -107,7 +107,7 @@ Went Wrong: Nothing
 
 
 
-**Entry 6 - Animation for player and at least one enemy + hit effect**
+**Entry 6 - Animation for player and at least one enemy + hit effect** (Step 11)
 
 Prompt: Now add animation to the player and both enemies, the sprites of the player and both enemies turn to face the direction of travel. When Freddy catches the player, play "FreddyJumpscare.gif" in place of the current sprite and shrink the animation to fit the size of the cell. For Bonnie, play "BonnieJumpscare.gif" in place of the current sprite and shrink the animation to fit the size of the cell.
 
@@ -119,7 +119,7 @@ Went Wrong: Nothing.
 
 
 
-**Entry 7 - Stun player for 3 seconds & Foxy for 10 seconds when the player is caught by Foxy (Twist)**
+**Entry 7 - Stun player for 3 seconds & Foxy for 10 seconds when the player is caught by Foxy (Twist)** (Step 14)
 
 Prompt: When Foxy catches the player, it applies a 3 second stun after contact with the player, Foxy itself will be unable to move for 10 seconds before being allowed to chase the player again. Use Foxy.png as the sprite and FoxyJumpscare.gif as the jumpscare animation, shrink them both to fit the size of the cell. When foxy catches the player, the player does not lose a life, the player is simply stunned for 3 seconds.
 
