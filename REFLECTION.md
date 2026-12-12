@@ -46,7 +46,7 @@ The Agent implemented two methods in "Maze.java" to fix the original code.
         }
     }
 
-The first method was "carvePassages()", it runs iterative randomized depth-first search using a stack to ensure that all cells are reachable by the player, i.e no one part of the maze is unreachable by the player.
+The first method was "carvePassages()", it runs an iterative randomized depth-first search using a stack to ensure that all cells are reachable by the player, i.e no one part of the maze is unreachable by the player.
 
     private void braid(double braidChance) {
   
@@ -73,7 +73,7 @@ The first method was "carvePassages()", it runs iterative randomized depth-first
           }
       }
 
-The second method was "braid()", it repeatedly opens the last remaining wall at each dead end cell until none are left. Because braiding only ever removes walls, the maze stays fully connected while gaining many extra loops/routes, it opens an eligible wall to give a dead end cell a second exit.
+The second method was "braid()", it looks for cells with only one open exit. At a selected dead end, it opens a wall to a neighboring cell if one is available. This gives the player a second way out and creates a loop while keeping the maze connected. Because braiding only ever removes walls, the maze stays fully connected while gaining many extra loops/routes. 
 
     
 
