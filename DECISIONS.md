@@ -120,7 +120,7 @@ Went Wrong: Nothing.
 
 
 
-**Entry 7 - Foxy appears in Level 3, stuns player for 3 seconds & Foxy for 10 seconds when the player is caught by Foxy (Twist)** (Step 14-15)
+**Entry 7 - Foxy appears in Level 3, stuns player for 3 seconds & Foxy for 10 seconds when the player is caught by Foxy (Twist)** (Step 15)
 
 Prompt: When Foxy catches the player, it applies a 3 second stun after contact with the player, Foxy itself will be unable to move for 10 seconds before being allowed to chase the player again. Use Foxy.png as the sprite and FoxyJumpscare.gif as the jumpscare animation, shrink them both to fit the size of the cell. When foxy catches the player, the player does not lose a life, the player is simply stunned for 3 seconds.
 
