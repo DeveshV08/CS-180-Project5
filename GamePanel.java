@@ -367,6 +367,8 @@ class GamePanel extends JPanel implements KeyListener {
                 return; // ignore other keys
         }
         if (moved) {
+            // Kick off the player's walk cycle so the legs animate over this step.
+            character.startWalk();
             syncScareTimer();
             // A move can end the level or win the game, so refresh the overlay
             // buttons (e.g. reveal the Return-to-title button on victory).
