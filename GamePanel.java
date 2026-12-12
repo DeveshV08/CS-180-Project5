@@ -37,6 +37,8 @@ class GamePanel extends JPanel implements KeyListener {
     private JButton startButton;
     // Button shown on the win/lose screen that returns the player to the title
     private JButton titleButton;
+    // Button shown on the win screen that restarts a fresh game from level 1
+    private JButton playAgainButton;
 
     // Padding (in pixels) kept around the maze inside the panel
     private static final int MARGIN = 20;
@@ -171,6 +173,13 @@ class GamePanel extends JPanel implements KeyListener {
         titleButton.setFocusable(false);
         titleButton.addActionListener(e -> showTitle());
         add(titleButton);
+
+        // Play-again button lives below the title button on the win screen and
+        // restarts a fresh game from level 1 (same action as the Restart button).
+        playAgainButton = new JButton("Play Again");
+        playAgainButton.setFocusable(false);
+        playAgainButton.addActionListener(e -> resetGame());
+        add(playAgainButton);
 
         // Begin on the title screen
         updateButtonVisibility();
@@ -314,6 +323,13 @@ class GamePanel extends JPanel implements KeyListener {
             int by = (int) (getHeight() * 0.62);
             titleButton.setBounds(bx, by, pref.width, pref.height);
         }
+        // Center the Play-again button just below the Return-to-title button
+        if (playAgainButton != null) {
+            Dimension pref = playAgainButton.getPreferredSize();
+            int bx = (getWidth() - pref.width) / 2;
+            int by = (int) (getHeight() * 0.70);
+            playAgainButton.setBounds(bx, by, pref.width, pref.height);
+        }
     }
 
     /*
@@ -328,6 +344,12 @@ class GamePanel extends JPanel implements KeyListener {
         }
         if (titleButton != null) {
             titleButton.setVisible(!showingTitle && (state.gameWon() || state.gameLost()));
+        }
+        // The Play-again button appears after a win (skipping the final level or
+        // collecting every orb on it) and after a loss (all three lives gone).
+        if (playAgainButton != null) {
+            playAgainButton.setVisible(
+                    !showingTitle && (state.gameWon() || state.gameLost()));
         }
         if (restartButton != null) {
             restartButton.setVisible(state.isPlaying());
