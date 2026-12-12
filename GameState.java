@@ -37,7 +37,7 @@ class GameState {
     static final int PLAYER_START_ROW = 0;
     static final int PLAYER_START_COL = 0;
     // How long (ms) a collected freeze stuns all the enemies
-    static final long FREEZE_DURATION_MS = 5000;
+    static final long FREEZE_DURATION_MS = 7000;
     // How long (ms) the player is stunned after Foxy catches them
     static final long FOXY_PLAYER_STUN_MS = 3000;
     // How long (ms) Foxy is unable to chase after catching the player

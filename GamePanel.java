@@ -611,7 +611,7 @@ class GamePanel extends JPanel implements KeyListener {
         String[] lines = {
             "Move with the arrow keys or W, A, S, and D.",
             "Collect all the orbs to clear the maze.",
-            "Grab a snowflake to freeze all enemies in place for 5 seconds.",
+            "Grab a snowflake to freeze all enemies in place for 7 seconds.",
             "Avoid the animatronics: Freddy, Bonnie from level 2 onward,",
             "and Foxy on level 3. If Foxy catches you, you are stunned briefly.",
             "Press K to skip the current level."

@@ -278,9 +278,9 @@ class GameLogicTest {
         assertEquals(expected[1], s.foxyCol(), "Foxy stepped toward the player at 10,000 ms (column)");
     }
 
-    // ---- Test 11: collecting a freeze stops enemies until exactly 5,000 ms ----
+    // ---- Test 11: collecting a freeze stops enemies until exactly 7,000 ms ----
     @Test
-    void freezePickupStopsActiveEnemiesUntilFiveSeconds() {
+    void freezePickupStopsActiveEnemiesUntilSevenSeconds() {
         final long base = 1000L;
         final long[] t = { base };
         // Reach the final level (all three enemies active) but KEEP the freeze
@@ -322,7 +322,7 @@ class GameLogicTest {
         assertTrue(s.movePlayer(go[0], go[1], go[2]),
                 "the player can still move while enemies are frozen");
 
-        // Record each active enemy's position, then attempt a step at 4,999 ms.
+        // Record each active enemy's position, then attempt a step at 6,999 ms.
         int er = s.enemyRow();
         int ec = s.enemyCol();
         int br = s.bonnieRow();
@@ -330,29 +330,29 @@ class GameLogicTest {
         int xr = s.foxyRow();
         int xc = s.foxyCol();
 
-        t[0] = base + 4999L;
+        t[0] = base + 6999L;
         s.stepEnemy();
         s.stepBonnie();
         s.stepFoxy();
-        assertEquals(er, s.enemyRow(), "Freddy stays put at 4,999 ms (row)");
-        assertEquals(ec, s.enemyCol(), "Freddy stays put at 4,999 ms (column)");
-        assertEquals(br, s.bonnieRow(), "Bonnie stays put at 4,999 ms (row)");
-        assertEquals(bc, s.bonnieCol(), "Bonnie stays put at 4,999 ms (column)");
-        assertEquals(xr, s.foxyRow(), "Foxy stays put at 4,999 ms (row)");
-        assertEquals(xc, s.foxyCol(), "Foxy stays put at 4,999 ms (column)");
+        assertEquals(er, s.enemyRow(), "Freddy stays put at 6,999 ms (row)");
+        assertEquals(ec, s.enemyCol(), "Freddy stays put at 6,999 ms (column)");
+        assertEquals(br, s.bonnieRow(), "Bonnie stays put at 6,999 ms (row)");
+        assertEquals(bc, s.bonnieCol(), "Bonnie stays put at 6,999 ms (column)");
+        assertEquals(xr, s.foxyRow(), "Foxy stays put at 6,999 ms (row)");
+        assertEquals(xc, s.foxyCol(), "Foxy stays put at 6,999 ms (column)");
 
-        // At exactly 5,000 ms the freeze has lapsed -> every enemy moves again.
-        t[0] = base + 5000L;
-        assertFalse(s.isFrozen(), "the freeze window has expired at 5,000 ms");
+        // At exactly 7,000 ms the freeze has lapsed -> every enemy moves again.
+        t[0] = base + 7000L;
+        assertFalse(s.isFrozen(), "the freeze window has expired at 7,000 ms");
         s.stepEnemy();
         s.stepBonnie();
         s.stepFoxy();
         assertTrue(s.enemyRow() != er || s.enemyCol() != ec,
-                "Freddy resumes chasing at 5,000 ms");
+                "Freddy resumes chasing at 7,000 ms");
         assertTrue(s.bonnieRow() != br || s.bonnieCol() != bc,
-                "Bonnie resumes chasing at 5,000 ms");
+                "Bonnie resumes chasing at 7,000 ms");
         assertTrue(s.foxyRow() != xr || s.foxyCol() != xc,
-                "Foxy resumes chasing at 5,000 ms");
+                "Foxy resumes chasing at 7,000 ms");
     }
 
     // ---- Test 12: Bonnie phases through an interior wall ---------------------
