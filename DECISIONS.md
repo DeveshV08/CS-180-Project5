@@ -24,7 +24,7 @@ My tests check:
 | 9 | Title screen + status line | Eyes |
 | 10 | Levels 2 and 3 | test + run |
 | 11 | Animation for player and atleast one enemy + hit effect | eyes |
-| 12 | Add a 'skip' button which skips an entire level when pressed ('K') | run + test |
+| 12 | Add a 'skip' key which skips an entire level when pressed ('K') | run + test |
 | 13 | Implement a 3 lives system, when caught by either Freddy or Bonnie the player loses a life, only when the player loses all 3 lives does the game end | Test + run |
 | 14 | Twist, third enemy chases (Foxy) appears in level 3, 'jumpscares' player when comes in contact with player,	detect when the jumpscare triggers | Test + run |
 | 15 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. Also apply a 10 second stun on Foxy before he is allowed to chase the player again | Test + eyes + run |
@@ -39,7 +39,7 @@ My tests check:
 | How to lose | Get caught three times by an enemy (you have three lives), only getting caught by Freddy and Bonnie takes a life, Foxy simply stuns the player for 3 seconds |
 | Restarting | Click the button to go to the title screen after a win or loss, then click on the start button on the title screen. Alternatively, click on the "Play Again" button after either losing all 3 lives or beating all 3 levels |
 | Status on the screen during play | The three lives counter represented with three hearts in the top left, the level counter in the top right, and the remaining orbs counter on the top right |
-| Skip button | Press the button 'K' to skip each level, pressing 'K' on the last level automatically wins the game and shows the victory screen |
+| Skip key | Press the button 'K' to skip each level, pressing 'K' on the last level automatically wins the game and shows the victory screen |
 | A player character with player controls | Move with arrow keys or WASD |
 | At least two kinds of opponents or hazards that move on their own and behave differently | Freddy appears from level 1 onwards and chases the player, Bonnie appears from level 2 onwards and chases the player but can go through walls, finally, (TWIST) Foxy appears only in level 3 and applies a 3 second stun on the player when the player is caught |
 | At least three kinds of things in the world that affect play | Walls block the player and enemies (except Bonnie); Yellow orbs to be collected by the player; Freeze power-ups randomly placed within the maze which when walked on by the player applies a 7 second stun on all enemies |
@@ -60,7 +60,7 @@ Verified By: ran `Main.java`, the maze was split into two and there were multipl
 Went wrong: Spec gap, my first prompt asked for a maze and a character that both rendered, it didnt specify that every corridor had to be reachable or that I wanted alternative escape routes. The agent incorrectly rendered the maze, I found two disconnected areas, Told it to make sure there are no dead-ends and no part of the maze is disconnected with another, it re-rendered the maze correctly, so I accepted the second diff.
 
 
-**Entry 2 - WASD / Arrow Key movement** (Step 2)
+**Entry 2 - WASD / Arrow Key movement & Wall Collision** (Step 2-3)
 
 Prompt: Add a KeyListener so the arrow keys and WASD move the player sprite one cell per press.
 
@@ -74,7 +74,7 @@ Went Wrong: Nothing.
 
 **Entry 3 - Enemy Movement + first enemy chases (Freddy Fazebear) + lose condition** (Step 4)
 
-Prompt: Use Freddy.jpg as the sprite for the first enemy, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. it always spawns at the furthest cell from the player and it moves one cell at a time, when it comes in contact with the player sprite, the game ends, for the time being just reset the player and enemy positions to signify game over. The enemy moves on its own, and it moves on every 0.5 second interval.
+Prompt: Use Freddy.png as the sprite for the first enemy, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. it always spawns at the furthest cell from the player and it moves one cell at a time, when it comes in contact with the player sprite, the game ends, for the time being just reset the player and enemy positions to signify game over. The enemy moves on its own, and it moves on every 0.5 second interval.
 
 Result: ACCEPTED the first diff; Created a new file `Enemy.java` which holds the sprite for the first enemy. Modified `Maze.java` to add enemy pathfinding (BFS pathfinding) so the enemy always takes the shortest route to the player. Changed `GamePanel.java` to add the enemy and to spawn it at the furthest cell from the player, also added automatic loss detection which checks if the player sprite comes in contact with the enemy sprite. 
 
@@ -120,7 +120,7 @@ Went Wrong: Nothing.
 
 
 
-**Entry 7 - Stun player for 3 seconds & Foxy for 10 seconds when the player is caught by Foxy (Twist)** (Step 14)
+**Entry 7 - Foxy appears in Level 3, stuns player for 3 seconds & Foxy for 10 seconds when the player is caught by Foxy (Twist)** (Step 14-15)
 
 Prompt: When Foxy catches the player, it applies a 3 second stun after contact with the player, Foxy itself will be unable to move for 10 seconds before being allowed to chase the player again. Use Foxy.png as the sprite and FoxyJumpscare.gif as the jumpscare animation, shrink them both to fit the size of the cell. When foxy catches the player, the player does not lose a life, the player is simply stunned for 3 seconds.
 
