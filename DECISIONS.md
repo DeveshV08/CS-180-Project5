@@ -41,11 +41,11 @@ My tests check:
 | Status on the screen during play | The three lives counter represented with three hearts in the top left, the level counter in the top right, and the remaining orbs counter on the top right |
 | Skip key | Press 'K' on your keyboard to skip each level, pressing 'K' on the last level automatically wins the game and shows the victory screen |
 | A player character with player controls | Move with arrow keys or WASD |
-| At least two kinds of opponents or hazards that move on their own and behave differently | Freddy appears from level 1 onwards and chases the player, Bonnie appears from level 2 onwards and chases the player but can go through walls, finally, (TWIST) Foxy appears only in level 3 and applies a 3 second stun on the player when the player is caught |
+| At least two kinds of opponents or hazards that move on their own and behave differently | Freddy appears from level 1 onwards and chases the player, Bonnie appears from level 2 onwards and chases the player but can go through walls, finally, (TWIST) Foxy appears only in level 3 and chases the player, it applies a 3 second stun on the player when the player is caught |
 | At least three kinds of things in the world that affect play | Walls block the player and enemies (except Bonnie); Yellow orbs to be collected by the player; Freeze power-ups randomly placed within the maze which when walked on by the player applies a 7 second stun on all enemies |
 | At least three stages | There are three levels, levels 1 and 2 contain 70 orbs while level 3 contains 100. Freddy spawns from level 1 onwards, Bonnie from level 2, and Foxy only in level 3. 3 freeze power-ups in level 1 and 2 but only 1 in level 3. To progress through each level, the player has to collect all of the orbs |
 | The player character and at least one kind of opponent are animated | The player and the enemies turn to face the direction of travel. When the player is caught by an enemy, the enemy's respective jumpscare animation plays. The player has a walk cycle that plays when it moves|
-| Twist | A third enemy, named Foxy, which stuns the player for 3 seconds when the player is caught. After stunning the player, Foxy is locked in place for 10 seconds before being allowed to move again. It only appears in the third and final level |
+| Twist | A third enemy, named Foxy, appears in level 3 and chases the player, it stuns the player for 3 seconds when the player is caught. After stunning the player, Foxy is locked in place for 10 seconds before being allowed to move again. It only appears in the third and final level |
 
 
 
