@@ -13,7 +13,7 @@ Went wrong: Spec gap in the initial prompt, the prompt asked only for a maze and
 
 Recovery technique: Re-prompted the agent with explicit structural information requiring multiple paths, no dead ends and full connectivity across the maze after rejecting the first diff that split the layout into two disconnected halves.
 
-What I would do better next time: Write clearer requirements and more detailed specs upfront to close a spec gap. I would state exact rules and edge cases in the prompt such as full connectivity across the whole maze, multiple paths or loops and no dead ends. I would also close knowledge gaps by giving the agent clear context on the starter code, grid format and expected the behavior of the program so it does not try and guess what is missing.
+What I would do better next time: Write clearer requirements and more detailed specs upfront to close a spec gap. I would state exact rules and edge cases in the prompt such as full connectivity across the whole maze, multiple paths or loops and no dead ends. I would also close knowledge gaps by giving the agent clear context on the maze grid format and expected the behavior of the program so it does not try and guess what is missing.
 
 **What the agent did to fix the problem (Key Excerpt):**
 
