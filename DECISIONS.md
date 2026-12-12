@@ -36,7 +36,7 @@ My tests check:
 | Title Screen | Run the game | 
 | How to Win | Collect all of the yellow orbs in all of the three levels to win (alternatively, press the button 'K' to skip each level) |
 | How to lose | Get caught three times by an enemy (you have three lives), only getting caught by Freddy and Bonnie takes a life, Foxy simply stuns the player for 3 seconds |
-| Restarting | Click the button to go to the title screen after a win or loss, then click on the start button on the title screen |
+| Restarting | Click the button to go to the title screen after a win or loss, then click on the start button on the title screen. Alternatively, click on the "Play Again" button after either losing all 3 lives or beating all 3 levels |
 | Status on the screen during play | The three lives counter represented with three hearts in the top left, the level counter in the top right, and the remaining orbs counter on the top right |
 | Skip button | Press the button 'K' to skip each level, pressing 'K' on the last level automatically wins the game and shows the victory screen |
 | A player character with player controls | Move with arrow keys or WASD |
