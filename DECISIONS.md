@@ -35,11 +35,11 @@ My tests check:
 | Requirement | Where to see it |
 | ----------- | --------------- |
 | Title Screen | Run the game | 
-| How to Win | Collect all of the yellow orbs in all of the three levels to win (alternatively, press the button 'K' to skip each level) |
+| How to Win | Collect all of the yellow orbs in all of the three levels to win (alternatively, press 'K' to skip each level) |
 | How to lose | Get caught three times by an enemy (you have three lives), only getting caught by Freddy and Bonnie takes a life, Foxy simply stuns the player for 3 seconds |
 | Restarting | Click the button to go to the title screen after a win or loss, then click on the start button on the title screen. Alternatively, click on the "Play Again" button after either losing all 3 lives or beating all 3 levels |
 | Status on the screen during play | The three lives counter represented with three hearts in the top left, the level counter in the top right, and the remaining orbs counter on the top right |
-| Skip key | Press the button 'K' to skip each level, pressing 'K' on the last level automatically wins the game and shows the victory screen |
+| Skip key | Press 'K' on your keyboard to skip each level, pressing 'K' on the last level automatically wins the game and shows the victory screen |
 | A player character with player controls | Move with arrow keys or WASD |
 | At least two kinds of opponents or hazards that move on their own and behave differently | Freddy appears from level 1 onwards and chases the player, Bonnie appears from level 2 onwards and chases the player but can go through walls, finally, (TWIST) Foxy appears only in level 3 and applies a 3 second stun on the player when the player is caught |
 | At least three kinds of things in the world that affect play | Walls block the player and enemies (except Bonnie); Yellow orbs to be collected by the player; Freeze power-ups randomly placed within the maze which when walked on by the player applies a 7 second stun on all enemies |
