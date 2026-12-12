@@ -17,4 +17,63 @@ What I would do better next time: Write clearer requirements and specs upfront t
 
 What the agent did to fix the problem (Key Excerpt):
 
+The Agent implemented two methods in "Maze.java" to fix the original code. 
+
+     private void carvePassages() {
+ 
+        boolean[][] visited = new boolean[rows][cols];
+        Deque<int[]> stack = new ArrayDeque<>();
+        visited[0][0] = true;
+        stack.push(new int[] {0, 0});
+        
+        while (!stack.isEmpty()) {
+            int[] cur = stack.peek();
+            int r = cur[0];
+            int c = cur[1];
+
+            List<int[]> neighbors = unvisitedNeighbors(r, c, visited);
+            if (neighbors.isEmpty()) {
+                stack.pop();
+                continue;
+            }
+
+            int[] n = neighbors.get(rng.nextInt(neighbors.size()));
+            int nr = n[0];
+            int nc = n[1];
+            removeWallBetween(r, c, nr, nc);
+            visited[nr][nc] = true;
+            stack.push(new int[] {nr, nc});
+        }
+    }
+
+The first method was "carvePassages()", it runs a randomized depth search using recursion to ensure that all cells are reachable by the player, i.e no one part of the maze is unreachable. 
+
+    private void braid(double braidChance) {
+  
+          boolean changed = true;
+          while (changed) {
+              changed = false;
+              for (int r = 0; r < rows; r++) {
+                  for (int c = 0; c < cols; c++) {
+                      if (openDirectionCount(r, c) == 1 && rng.nextDouble() < braidChance) {
+                          // Only consider directions that still have a wall to remove
+                          List<int[]> candidates = new ArrayList<>();
+                          if (r - 1 >= 0 && hasWall(r, c, N)) candidates.add(new int[] {r - 1, c});
+                          if (c + 1 < cols && hasWall(r, c, E)) candidates.add(new int[] {r, c + 1});
+                          if (r + 1 < rows && hasWall(r, c, S)) candidates.add(new int[] {r + 1, c});
+                          if (c - 1 >= 0 && hasWall(r, c, W)) candidates.add(new int[] {r, c - 1});
+                          if (!candidates.isEmpty()) {
+                              int[] n = candidates.get(rng.nextInt(candidates.size()));
+                              removeWallBetween(r, c, n[0], n[1]);
+                              changed = true;
+                          }
+                      }
+                  }
+              }
+          }
+      }
+
+The second method was "braid()", it repeatedly opens the last remaining wall at each dead end cell until none are left. Because braiding only ever removes walls, the maze stays fully connected while gaining many extra loops/routes and zero dead ends.
+
+    
 
