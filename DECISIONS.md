@@ -1,7 +1,7 @@
 
 **DEVESH VARADA**
 
-**Extra Feature / Twist (Foxy's Jumpscare)**
+**Extra Feature / Twist (Foxy's Stun)**
 My twist is a third enemy, called Foxy, which appears in the third and final level. It is faster than both Freddy and Bonnie and when it comes in contact with the player, it stuns the player for 3 seconds, after stunning the player, Foxy is locked in place for 10 seconds before being allowed to move again, so the player has 7 seconds after regaining control before Foxy begins to chase the player again. It is the only enemy that does not take a life when it catches the player.
 My tests check:
 - Player does not lose a life when caught by Foxy
