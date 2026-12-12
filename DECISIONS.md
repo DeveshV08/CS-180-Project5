@@ -43,7 +43,7 @@ My tests check:
 | At least two kinds of opponents or hazards that move on their own and behave differently | Freddy appears from level 1 onwards and chases the player, Bonnie appears from level 2 onwards and chases the player but can go through walls, finally, (TWIST) Foxy appears only in level 3 and applies a 3 second stun on the player when the player is caught |
 | At least three kinds of things in the world that affect play | Walls block the player and enemies (except Bonnie); Yellow orbs to be collected by the player; Freeze power-ups randomly placed within the maze which when walked on by the player applies a 5 second stun on all enemies |
 | At least three stages | There are three levels, levels 1 and 2 contain 70 orbs while level 3 contains 100. Freddy spawns from level 1 onwards, Bonnie from level 2, and Foxy only in level 3. 3 freeze power-ups in level 1 and 2 but only 1 in level 3. To progress through each level, the player has to collect all of the orbs |
-| The player character and at least one kind of opponent are animated | The player and the enemies turn to face the direction of travel. When the player is caught by an enemy, the enemy's respective jumpscare animation plays |
+| The player character and at least one kind of opponent are animated | The player and the enemies turn to face the direction of travel. When the player is caught by an enemy, the enemy's respective jumpscare animation plays. The player has a walk cycle that plays when it moves|
 | Twist | A third enemy, named Foxy, which stuns the player for 3 seconds when the player is caught. After stunning the player, Foxy is locked in place for 10 seconds before being allowed to move again. It only appears in the third and final level |
 
 
@@ -109,11 +109,11 @@ Went Wrong: Nothing
 
 **Entry 6 - Animation for player and at least one enemy + hit effect** (Step 11)
 
-Prompt: Now add animation to the player and both enemies, the sprites of the player and both enemies turn to face the direction of travel. When Freddy catches the player, play "FreddyJumpscare.gif" in place of the current sprite and shrink the animation to fit the size of the cell. For Bonnie, play "BonnieJumpscare.gif" in place of the current sprite and shrink the animation to fit the size of the cell.
+Prompt: Now add animation to the player and both enemies, the sprites of the player and both enemies turn to face the direction of travel. When Freddy catches the player, play "FreddyJumpscare.gif" in place of the current sprite and shrink the animation to fit the size of the cell. For Bonnie, play "BonnieJumpscare.gif" in place of the current sprite and shrink the animation to fit the size of the cell. Add a walk cycle animation for the player that plays when the player moves.
 
-Result: ACCEPTED the first diff; It modified "GamePanel.java" so each sprite tracks a facing direction/angle, each sprite changes the direction it currently faces accordingly. When the player comes in contact with an enemy sprite, the enemy's respective "jumpscare" animation plays, shrunk to fit the size of the cell (either FreddyJumpscare.gif or BonnieJumpscare.gif).
+Result: ACCEPTED the first diff; It modified "GamePanel.java" so each sprite tracks a facing direction/angle, each sprite changes the direction it currently faces accordingly. When the player comes in contact with an enemy sprite, the enemy's respective "jumpscare" animation plays, shrunk to fit the size of the cell (either FreddyJumpscare.gif or BonnieJumpscare.gif). For the player's walk cycle animation, "startWalk()" in "Character.java" timestamps the current step and computes a frame-rate-independent leg swing so the legs and arms alternate and then settle back together when the player stops.
 
-Verified By: ran "Main.java" and watched the window, the player and both animatronics turn to face their direction of travel. When the player sprite comes in contact with an enemy's sprite, the respective jumpscare animation plays only for that enemy (Freddy’s GIF played when he caught me, and Bonnie’s GIF played when he caught me), followed by the loss of a life.
+Verified By: ran "Main.java" and watched the window, the player and both animatronics turn to face their direction of travel. When the player sprite comes in contact with an enemy's sprite, the respective jumpscare animation plays only for that enemy (Freddy’s GIF played when he caught me, and Bonnie’s GIF played when he caught me), followed by the loss of a life. When the player moved, I saw a walk cycle animation play for a couple of frames that stops when the player stops moving.
 
 Went Wrong: Nothing.
 
