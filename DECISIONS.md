@@ -114,7 +114,7 @@ Prompt: Now add animation to the player and both enemies, the sprites of the pla
 
 Result: ACCEPTED the first diff; It modified `GamePanel.java` so each sprite tracks a facing direction/angle, each sprite changes the direction it currently faces accordingly. When the player comes in contact with an enemy sprite, the enemy's respective "jumpscare" animation plays, shrunk to fit the size of the cell (either FreddyJumpscare.gif or BonnieJumpscare.gif). For the player's walk cycle animation, `startWalk()` in `Character.java` timestamps the current step and computes a frame-rate-independent leg swing so the legs and arms alternate and then settle back together when the player stops.
 
-Verified By: ran `Main.java` and watched the window, the player and both animatronics turn to face their direction of travel. When the player sprite comes in contact with an enemy's sprite, the respective jumpscare animation plays only for that enemy (Freddy’s GIF played when he caught me, and Bonnie’s GIF played when he caught me), followed by the loss of a life. When the player moved, I saw a walk cycle animation play for a couple of frames that stops when the player stops moving.
+Verified By: ran `Main.java` and watched the window, the player and both animatronics turn to face their direction of travel. When the player sprite comes in contact with an enemy's sprite, the respective jumpscare animation plays only for that enemy (Freddy’s GIF played when he caught me, and Bonnie’s GIF played when he caught me). When the player moved, I saw a walk cycle animation play for a couple of frames that stops when the player stops moving.
 
 Went Wrong: Nothing.
 
