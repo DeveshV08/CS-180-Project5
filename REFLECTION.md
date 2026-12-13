@@ -11,67 +11,13 @@ Verified By: Ran `Main.java` after the first diff and observed that the maze was
 
 Went wrong: Spec gap in the initial prompt, the prompt asked only for a maze and a character to render, without specifying that the maze required full hallway connectivity across the entire maze or alternative escape routes to avoid dead ends. Because of the vaugeness of the prompt, the agent generated a flawed maze with two seperated regions and multiple dead ends on the first diff. Explicitly requiring multiple paths, no dead ends and full connectivity in the second prompt resolved the issue, leading to a working layout that I accepted on the second diff.
 
-Recovery technique: Re-prompted the agent with explicit structural information requiring multiple paths, no dead ends and full connectivity across the maze after rejecting the first diff that split the layout into two disconnected halves.
-
 What I would do better next time: Write clearer requirements and more detailed specs upfront to close a spec gap. I would state exact rules and edge cases in the prompt such as full connectivity across the whole maze, multiple paths or loops and no dead ends. I would also close knowledge gaps by giving the agent clear context on the maze grid format and expected the behavior of the program so it does not try and guess what is missing.
 
-**What the agent did to fix the problem (Key Excerpt):**
+**What the agent did to fix the problem**
 
 The Agent implemented two methods in `Maze.java` to fix the original code. 
 
-     private void carvePassages() {
- 
-        boolean[][] visited = new boolean[rows][cols];
-        Deque<int[]> stack = new ArrayDeque<>();
-        visited[0][0] = true;
-        stack.push(new int[] {0, 0});
-        
-        while (!stack.isEmpty()) {
-            int[] cur = stack.peek();
-            int r = cur[0];
-            int c = cur[1];
-
-            List<int[]> neighbors = unvisitedNeighbors(r, c, visited);
-            if (neighbors.isEmpty()) {
-                stack.pop();
-                continue;
-            }
-
-            int[] n = neighbors.get(rng.nextInt(neighbors.size()));
-            int nr = n[0];
-            int nc = n[1];
-            removeWallBetween(r, c, nr, nc);
-            visited[nr][nc] = true;
-            stack.push(new int[] {nr, nc});
-        }
-    }
-
 The first method was `carvePassages()`, it runs an iterative randomized depth-first search using a stack to ensure that all cells are reachable by the player, i.e no one part of the maze is unreachable by the player.
-
-    private void braid(double braidChance) {
-  
-          boolean changed = true;
-          while (changed) {
-              changed = false;
-              for (int r = 0; r < rows; r++) {
-                  for (int c = 0; c < cols; c++) {
-                      if (openDirectionCount(r, c) == 1 && rng.nextDouble() < braidChance) {
-                          // Only consider directions that still have a wall to remove
-                          List<int[]> candidates = new ArrayList<>();
-                          if (r - 1 >= 0 && hasWall(r, c, N)) candidates.add(new int[] {r - 1, c});
-                          if (c + 1 < cols && hasWall(r, c, E)) candidates.add(new int[] {r, c + 1});
-                          if (r + 1 < rows && hasWall(r, c, S)) candidates.add(new int[] {r + 1, c});
-                          if (c - 1 >= 0 && hasWall(r, c, W)) candidates.add(new int[] {r, c - 1});
-                          if (!candidates.isEmpty()) {
-                              int[] n = candidates.get(rng.nextInt(candidates.size()));
-                              removeWallBetween(r, c, n[0], n[1]);
-                              changed = true;
-                          }
-                      }
-                  }
-              }
-          }
-      }
 
 The second method was `braid()`, it looks for cells with only one open exit. At a selected dead end, it opens a wall to a neighboring cell if one is available. This gives the player a second way out and creates a loop while keeping the maze connected. Because braiding only ever removes walls, the maze stays fully connected while gaining many extra loops/routes. 
 
