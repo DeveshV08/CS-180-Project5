@@ -1,4 +1,3 @@
-
 **DEVESH VARADA**
 
 **Extra Feature / Twist (Foxy's Stun)**
@@ -48,7 +47,6 @@ My tests check:
 | Twist | A third enemy, named Foxy, appears in level 3 and chases the player, it stuns the player for 3 seconds when the player is caught. After stunning the player, Foxy is locked in place for 10 seconds before being allowed to move again. It only appears in the third and final level |
 
 
-
 **Entry 1 - Grid + Player Rendering** (Step 1)
 
 Prompt: Using the starter code provided, make a java swing maze game, create a character, make sure both render, nothing else for now
@@ -57,7 +55,7 @@ Result: REJECTED the first diff; it created three new files: `MazeSprite.java`, 
 
 Verified By: ran `Main.java`, the maze was split into two and there were multiple dead-ends. Agent reported success. After the second diff, I re-ran `Main.java` and I could see that both the player character and maze grid rendered correctly, there were no visible disconnections between two corridors.
 
-Went wrong: Spec gap, my first prompt asked for a maze and a character that both rendered, it didnt specify that every corridor had to be reachable or that I wanted alternative escape routes. The agent incorrectly rendered the maze, I found two disconnected areas, Told it to make sure there are no dead-ends and no part of the maze is disconnected with another, it re-rendered the maze correctly, so I accepted the second diff.
+Went wrong: Spec gap, my first prompt asked for a maze and a character that both rendered, it didnt specify that every corridor had to be reachable or that I wanted alternative escape routes. After the re-prompt, it re-rendered the maze correctly, so I accepted the second diff.
 
 
 **Entry 2 - WASD / Arrow Key movement & Wall Collision** (Step 2-3)
@@ -71,7 +69,6 @@ Verified By: ran `Main.java`, pressed the arrow keys and WASD and watched the wi
 Went Wrong: Nothing.
 
 
-
 **Entry 3 - Enemy Movement + first enemy chases (Freddy Fazebear) + lose condition** (Step 4)
 
 Prompt: Use Freddy.png as the sprite for the first enemy, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. it always spawns at the furthest cell from the player and it moves one cell at a time, when it comes in contact with the player sprite, the game ends, for the time being just reset the player and enemy positions to signify game over. The enemy moves on its own, and it moves on every 0.5 second interval.
@@ -81,7 +78,6 @@ Result: ACCEPTED the first diff; Created a new file `Enemy.java` which holds the
 Verified By: ran `Main.java` and watched the window, the enemy sprite spawned on the furthest cell from the player and moved one cell at a time on every 0.5 second interval irrespective of the player sprite's movement. When the player sprite came in contact with the enemy sprite, the game ended (which reset the player and enemy positions for the time being).
 
 Went Wrong: Nothing.
-
 
 
 **Entry 4 - Victory condition (collect all orbs) + restart** (Step 7)
@@ -95,10 +91,9 @@ Verified By: ran `Main.java` and watched the window. After I collected all of th
 Went Wrong: Nothing.
 
 
-
 **Entry 5 - Second enemy chases (Bonnie) appears in level 2, can go through walls** (Step 8)
 
-Prompt: After the player collects all of the orbs in level 1, they progress through to level 2, only after they collect all of the orbs in level 2 they win the game, level 2 keeps the same layout as level 1 but the orbs and powerup placements stay randomized, From level 2 onwards there is a second enemy which uses Bonnie.png as its sprite, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. Bonnie is the only enemy that can go through walls , but it cannot leave the maze confinements. it moves one cell at a time on every 1 second intervals, when any of the enemy's sprite comes in contact with the player's sprite, the game resets to level 1.
+Prompt: Collecting all orbs advances the player from level 1 to level 2, then wins the game after level 2. Keep the same maze layout and randomize orb and power-up placement. In level 2, add Bonnie using Bonnie.png, centered and scaled proportionally to one cell. Bonnie chases the player one cell per second and can move through walls while staying inside the maze. Contact with either enemy resets the game to level 1.
 
 Result: ACCEPTED the first diff; It modified `GamePanel.java` to add a second level and make it the final level (for now), it also added the level number to the top right of the screen. It reused the existing `Enemy.java` sprite class to implement the second enemy (Bonnie), It made it so that any contact with any of the enemies sprite's sends the player all the way back to level 1. The agent implemented `stepBonnie()` which runs on its own timer, allowing Bonnie to move every 1 second. It moves through walls but `bonnieStep()` clamps it to the grid so it cannot leave the maze.
 
@@ -107,20 +102,18 @@ Verified By: ran `Main.java` and watched the window, I collected all of the orbs
 Went Wrong: Nothing
 
 
-
 **Entry 6 - Animation for player and at least one enemy + hit effect** (Step 11)
 
 Prompt: Now add animation to the player and both enemies, the sprites of the player and both enemies turn to face the direction of travel. When Freddy catches the player, play `FreddyJumpscare.gif` in place of the current sprite and shrink the animation to fit the size of the cell. For Bonnie, play `BonnieJumpscare.gif` in place of the current sprite and shrink the animation to fit the size of the cell. Add a walk cycle animation for the player that plays when the player moves.
 
 Result: ACCEPTED the first diff; It modified `GamePanel.java` so each sprite tracks a facing direction/angle, each sprite changes the direction it currently faces accordingly. When the player comes in contact with an enemy sprite, the enemy's respective "jumpscare" animation plays, shrunk to fit the size of the cell (either FreddyJumpscare.gif or BonnieJumpscare.gif). For the player's walk cycle animation, `startWalk()` in `Character.java` timestamps the current step and computes a frame-rate-independent leg swing so the legs and arms alternate and then settle back together when the player stops.
 
-Verified By: ran `Main.java` and watched the window, the player and both animatronics turn to face their direction of travel. When the player sprite comes in contact with an enemy's sprite, the respective jumpscare animation plays only for that enemy (Freddy’s GIF played when he caught me, and Bonnie’s GIF played when he caught me). When the player moved, I saw a walk cycle animation play for a couple of frames that stops when the player stops moving.
+Verified By: ran `Main.java` and watched the window, the player and both animatronics turn to face their direction of travel. When the player sprite comes in contact with an enemy's sprite, the respective jumpscare animation plays. When the player moved, I saw a walk cycle animation play for a couple of frames that stops when the player stops moving.
 
 Went Wrong: Nothing.
 
 
-
-**Entry 7 - Foxy appears in Level 3, stuns player for 3 seconds & Foxy for 10 seconds when the player is caught by Foxy (Twist)** (Step 15)
+**Entry 7 - Foxy stuns player for 3 seconds & Foxy for 10 seconds when the player is caught by Foxy (Twist)** (Step 15)
 
 Prompt: When Foxy catches the player, it applies a 3 second stun after contact with the player, Foxy itself will be unable to move for 10 seconds before being allowed to chase the player again. Use Foxy.png as the sprite and FoxyJumpscare.gif as the jumpscare animation, shrink them both to fit the size of the cell. When foxy catches the player, the player does not lose a life, the player is simply stunned for 3 seconds.
 
@@ -129,7 +122,6 @@ Result: ACCEPTED the first diff; it modified `GamePanel.java`, Foxy is only acti
 Verified By: ran `Main.java` and watched the window, Foxy became active only after I had reached level 3. When Foxy caught me, his jumpscare animation played and I was stunned for 3 seconds before being allowed to move (a 3 second timer was displayed in the top right of the window), my movement keys had no effect until the countdown ended. Foxy himself was stunned for about 10 seconds before he was able to start chasing me again. When Foxy caught me I didn't lose a life.
 
 Went Wrong: Nothing.
-
 
 
 **ART CREDITS**
