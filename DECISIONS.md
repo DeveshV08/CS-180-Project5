@@ -86,7 +86,7 @@ Went Wrong: Nothing.
 
 Prompt: Collecting all orbs advances the player from level 1 to level 2, then wins the game after level 2 (for now). Keep the same maze layout and randomize orb and power-up placement. In level 2, add Bonnie using Bonnie.png, centered and scaled proportionally to one cell. Bonnie chases the player one cell per second and can move through walls while staying inside the maze. Contact with either enemy resets the game to level 1.
 
-Result: ACCEPTED the first diff; It modified `GamePanel.java` to add a second level and make it the final level (for now). It reused the existing `Enemy.java` sprite class to implement the second enemy (Bonnie), contact with any of the enemies sprite's sends the player all the way back to level 1. The agent implemented `stepBonnie()` which runs on its own timer, allowing Bonnie to move every 1 second. It moves through walls but `bonnieStep()` clamps it to the grid so it cannot leave the maze.
+Result: ACCEPTED the first diff; It modified `GamePanel.java` to add a second level and make it the final level (for now). It reused the existing `Enemy.java` sprite class to implement the second enemy (Bonnie), contact with any of the enemies sprite's sends the player all the way back to level 1 (for now). The agent implemented `stepBonnie()` which runs on its own timer, allowing Bonnie to move every 1 second. It moves through walls but `bonnieStep()` clamps it to the grid so it cannot leave the maze.
 
 Verified By: ran `Main.java` and watched the window, I collected all of the orbs in level 1 and progressed to level 2, upon reaching the second level, Bonnie spawns in the top right of the maze and starts chasing the player. When I stood on the opposite side of a wall from Bonnie, it phased through the wall in an attempt to catch me. Freddy and Bonnie each sent me back to the start of level 1 when they caught me.
 
@@ -123,3 +123,6 @@ Went Wrong: Nothing.
 - FreddyJumpscare.gif (https://www.deviantart.com/jwgkey/art/Freddy-ucn-jumpscare-936745125)
 - BonnieJumpscare.gif (https://www.deviantart.com/rustyreddo/art/UCN-Styled-Bonnie-Jumpscare-863939491)
 - FoxyJumpscare.gif (https://tenor.com/view/fnaf-foxy-jumpscare-gif-4292255790553336821)
+
+- Player (Created and animated by Zoo, qwen3)
+- Freeze Powerups & Orbs (Created by Zoo, qwen3)
