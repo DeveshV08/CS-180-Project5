@@ -31,7 +31,7 @@ New enemy, called Foxy, appears in level 3. When Foxy catches the player, the pl
 | Title and controls | Run `java Main.java`, click **Start Game**, and move with WASD or the arrow keys |
 | Status | Hearts at the top left show lives. The top right shows the level and remaining orbs |
 | World objects | Walls block the player, yellow orbs must be collected to clear each level, and freeze pickups stop all enemies for 7 seconds |
-| Enemies and stages | Freddy chases from level 1. Bonnie joins in level 2 and can cross walls. Foxy joins in level 3. Levels 1 and 2 each have 70 orbs and 3 freeze pickups. Level 3 has 100 orbs and 1 pickup |
+| Enemies and stages | Freddy chases from level 1. Bonnie joins in level 2 and can cross walls. Foxy joins in level 3. Levels 1 and 2 each have 70 orbs and 3 freeze powerups. Level 3 has 100 orbs and 1 powerup |
 | Skip | Press 'K' on your keyboard to skip a level, skipping the last level automatically wins the game |
 | Animation | Watch the player’s walk cycle, the sprites turning as they change direction and each enemy’s jumpscare on contact. |
 | Twist | Level 3, when Foxy catches you, you are stunned for 3 seconds. Your hearts stay the same, and you regain movement 7 seconds before Foxy does. |
