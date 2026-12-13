@@ -124,5 +124,5 @@ Went Wrong: Nothing.
 - BonnieJumpscare.gif (https://www.deviantart.com/rustyreddo/art/UCN-Styled-Bonnie-Jumpscare-863939491)
 - FoxyJumpscare.gif (https://tenor.com/view/fnaf-foxy-jumpscare-gif-4292255790553336821)
 
-- Player (Created and animated by Zoo, qwen3)
-- Freeze Powerups & Orbs (Created by Zoo, qwen3)
+- Player (Created and animated using Graphics2D with Zoo Code + qwen3)
+- Freeze Powerups & Orbs (Drawn in Java using Graphics2D with Zoo Code + qwen3)
