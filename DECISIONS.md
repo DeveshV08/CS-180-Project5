@@ -1,53 +1,44 @@
 **DEVESH VARADA**
 
 **Extra Feature / Twist (Foxy's Stun)**
-My twist is a third enemy, called Foxy, which appears in the third and final level. It is faster than both Freddy and Bonnie and when it comes in contact with the player, it stuns the player for 3 seconds, after stunning the player, Foxy is locked in place for 10 seconds before being allowed to move again, so the player has 7 seconds after regaining control before Foxy begins to chase the player again. It is the only enemy that does not take a life when it catches the player.
-My tests check:
-- Player does not lose a life when caught by Foxy
-- After being caught by Foxy, a player move is still blocked just before 3 seconds and succeeds at 3 seconds.
-- Foxy stays in place before 10 seconds has passed and can chase again at 10 seconds.
-
+New enemy, called Foxy, appears in level 3. When Foxy catches the player, the player is stunned for 3 seconds and Foxy freezes for 10, giving the player 7 seconds to escape once movement returns, Foxy catching the player does not take a life. Three JUnit tests check that the player keeps their life, player movement unlocks at exactly 3 seconds, and Foxy can chase again at exactly 10 seconds.
 
 **Decomposition**
 
 | # | Step | Oracle |
-| ----- | ----- | ----- |
-| 1 | Both Grid and player renders on screen | Eyes |
-| 2 | WASD / Arrow Key movement | Eyes + Test |
-| 3 | Collision (walls block) | Run + Test |
-| 4 | Enemy movement  + first enemy chases (Freddy Fazebear) + lose condition | Eyes + Run + Test |
-| 5 | Yellow Orbs to be collected by Player | Eyes + Run + Test |
-| 6 | Implement a freeze powerup which stuns all enemies in place for 7 seconds (Freeze powerup replaced the originally planned speedboost powerup) | eyes + run |
-| 7 | Victory condition (collect all orbs) + restart | Run + Test |
-| 8 | Second enemy chases (Bonnie) appears in level 2, can go through walls | Test + eyes |
+|---|---|---|
+| 1 | Render the maze + player | Eyes |
+| 2 | WASD / Arrow Key movement | Eyes + test |
+| 3 | Collision (walls block)  | Run + test |
+| 4 | Add Freddy’s chase and catch detection | Eyes + run + test |
+| 5 | Collect yellow orbs | Eyes + run + test |
+| 6 | Freeze enemies for 7 seconds on freeze power-up pickup | Eyes + run |
+| 7 | Add victory condition + restart | Run + test |
+| 8 | Add Bonnie in level 2, can move through walls| Eyes + test |
 | 9 | Title screen + status line | Eyes |
-| 10 | Levels 2 and 3 | test + run |
-| 11 | Animation for player and atleast one enemy + hit effect | eyes |
-| 12 | Add a 'skip' key which skips an entire level when pressed ('K') | run + test |
-| 13 | Implement a 3 lives system, when caught by either Freddy or Bonnie the player loses a life, only when the player loses all 3 lives does the game end | Test + run |
-| 14 | Twist, third enemy chases (Foxy) appears in level 3, 'jumpscares' player when comes in contact with player,	detect when the jumpscare triggers | Test + run |
-| 15 | Twist, when 'jumpscared', apply a three second stun on player, and restore movement when it ends. Also apply a 10 second stun on Foxy before he is allowed to chase the player again | Test + eyes + run |
+| 10 | levels 2 and 3 | Run + test |
+| 11 | Animate movement and catches | Eyes |
+| 12 | Add skip key ('K') | Run + test |
+| 13 | Track three lives and end the game at zero | Run + test |
+| 14 | Twist, add Foxy’s chase and trigger a jumpscare on contact | Run + test |
+| 15 | Twist, apply and release the player’s and Foxy’s stuns | Eyes + run + test |
 
 
 **The Tour**
 
 | Requirement | Where to see it |
-| ----------- | --------------- |
-| Title Screen | Run the game | 
-| How to Win | Collect all of the yellow orbs in all of the three levels to win (alternatively, press 'K' to skip each level) |
-| How to lose | Get caught three times by an enemy (you have three lives), only getting caught by Freddy and Bonnie takes a life, Foxy simply stuns the player for 3 seconds |
-| Restarting | Click the button to go to the title screen after a win or loss, then click on the start button on the title screen. Alternatively, click on the "Play Again" button after either losing all 3 lives or beating all 3 levels |
-| Status on the screen during play | The three lives counter represented with three hearts in the top left, the level counter in the top right, and the remaining orbs counter on the top right |
-| Skip key | Press 'K' on your keyboard to skip each level, pressing 'K' on the last level automatically wins the game and shows the victory screen |
-| A player character with player controls | Move with arrow keys or WASD |
-| At least two kinds of opponents or hazards that move on their own and behave differently | Freddy appears from level 1 onwards and chases the player, Bonnie appears from level 2 onwards and chases the player but can go through walls, finally, (TWIST) Foxy appears only in level 3 and chases the player, it applies a 3 second stun on the player when the player is caught |
-| At least three kinds of things in the world that affect play | Walls block the player and enemies (except Bonnie); Yellow orbs to be collected by the player; Freeze power-ups randomly placed within the maze which when walked on by the player applies a 7 second stun on all enemies |
-| At least three stages | There are three levels, levels 1 and 2 contain 70 orbs while level 3 contains 100. Freddy spawns from level 1 onwards, Bonnie from level 2, and Foxy only in level 3. 3 freeze power-ups in level 1 and 2 but only 1 in level 3. To progress through each level, the player has to collect all of the orbs |
-| The player character and at least one kind of opponent are animated | The player and the enemies turn to face the direction of travel. When the player is caught by an enemy, the enemy's respective jumpscare animation plays. The player has a walk cycle that plays when it moves|
-| Twist | A third enemy, named Foxy, appears in level 3 and chases the player, it stuns the player for 3 seconds when the player is caught. After stunning the player, Foxy is locked in place for 10 seconds before being allowed to move again. It only appears in the third and final level |
+|---|---|
+| Title and controls | Run `java Main.java`, click **Start Game**, and move with WASD or the arrow keys |
+| Status | Hearts at the top left show lives. The top right shows the level and remaining orbs |
+| World objects | Walls block the player, yellow orbs must be collected to clear each level, and freeze pickups stop all enemies for 7 seconds |
+| Enemies and stages | Freddy chases from level 1. Bonnie joins in level 2 and can cross walls. Foxy joins in level 3. Levels 1 and 2 each have 70 orbs and 3 freeze pickups. Level 3 has 100 orbs and 1 pickup |
+| Skip | Press 'K' on your keyboard to skip a level, skipping the last level automatically wins the game |
+| Animation | Watch the player’s walk cycle, the sprites turning as they change direction and each enemy’s jumpscare on contact. |
+| Twist | Level 3, when Foxy catches you, you are stunned for 3 seconds. Your hearts stay the same, and you regain movement 7 seconds before Foxy does. |
+| Win and lose | Collect all orbs across all three levels to win, or press `K` on level 3 to see the win screen. To lose, get caught three times in total by Freddy or Bonnie. |
+| Restart | After either ending, click **Play Again** for a fresh game or **Return to Title** for the start screen. |
 
-
-**Entry 1 - Grid + Player Rendering** (Step 1)
+**Entry 1 - Render the maze + player** (Step 1)
 
 Prompt: Using the starter code provided, make a java swing maze game, create a character, make sure both render, nothing else for now
 
@@ -69,7 +60,7 @@ Verified By: ran `Main.java`, pressed the arrow keys and WASD and watched the wi
 Went Wrong: Nothing.
 
 
-**Entry 3 - Enemy Movement + first enemy chases (Freddy Fazebear) + lose condition** (Step 4)
+**Entry 3 - Add Freddy’s chase and catch detection** (Step 4)
 
 Prompt: Use Freddy.png as the sprite for the first enemy, draw it centered in the enemy’s maze cell. Scale it to fit one cell while keeping its proportions. it always spawns at the furthest cell from the player and it moves one cell at a time, when it comes in contact with the player sprite, the game ends, for the time being just reset the player and enemy positions to signify game over. The enemy moves on its own, and it moves on every 0.5 second interval.
 
@@ -80,7 +71,7 @@ Verified By: ran `Main.java` and watched the window, the enemy sprite spawned on
 Went Wrong: Nothing.
 
 
-**Entry 4 - Victory condition (collect all orbs) + restart** (Step 7)
+**Entry 4 - Add victory condition + restart** (Step 7)
 
 Prompt: The player wins when all of the orbs have been collected, after this happens the game stops and the text "Congrats! You have beaten the game" pops up on screen with the maze as the background, all of the enemies and the player freezes. Add a restart button on the top left which when clicked on restarts the game completely, everything goes back to default
 
@@ -91,7 +82,7 @@ Verified By: ran `Main.java` and watched the window. After I collected all of th
 Went Wrong: Nothing.
 
 
-**Entry 5 - Second enemy chases (Bonnie) appears in level 2, can go through walls** (Step 8)
+**Entry 5 - Add Bonnie in level 2, can move through walls** (Step 8)
 
 Prompt: Collecting all orbs advances the player from level 1 to level 2, then wins the game after level 2 (for now). Keep the same maze layout and randomize orb and power-up placement. In level 2, add Bonnie using Bonnie.png, centered and scaled proportionally to one cell. Bonnie chases the player one cell per second and can move through walls while staying inside the maze. Contact with either enemy resets the game to level 1.
 
@@ -102,7 +93,7 @@ Verified By: ran `Main.java` and watched the window, I collected all of the orbs
 Went Wrong: Nothing
 
 
-**Entry 6 - Animation for player and at least one enemy + hit effect** (Step 11)
+**Entry 6 - Animate movement and catches** (Step 11)
 
 Prompt: Now add animation to the player and both enemies, the sprites of the player and both enemies turn to face the direction of travel. When Freddy catches the player, play `FreddyJumpscare.gif` in place of the current sprite and shrink the animation to fit the size of the cell. For Bonnie, play `BonnieJumpscare.gif` in place of the current sprite and shrink the animation to fit the size of the cell. Add a walk cycle animation for the player that plays when the player moves.
 
@@ -113,7 +104,7 @@ Verified By: ran `Main.java` and watched the window, the player and both animatr
 Went Wrong: Nothing.
 
 
-**Entry 7 - Foxy stuns player for 3 seconds & Foxy for 10 seconds when the player is caught by Foxy (Twist)** (Step 15)
+**Entry 7 - Apply and release the player’s and Foxy’s stuns (Twist)** (Step 15)
 
 Prompt: When Foxy catches the player, it applies a 3 second stun after contact with the player, Foxy itself will be unable to move for 10 seconds before being allowed to chase the player again. Use Foxy.png as the sprite and FoxyJumpscare.gif as the jumpscare animation, shrink them both to fit the size of the cell. When foxy catches the player, the player does not lose a life, the player is simply stunned for 3 seconds.
 
