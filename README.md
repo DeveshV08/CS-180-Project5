@@ -1,4 +1,4 @@
-# Maze Chase Game
+# Maze Chase Game (Animatronic Maze)
 
 A 2D maze chase game developed in Java using Swing, inspired by Five Nights at Freddy's. Players navigate a maze, collect orbs, avoid enemies and progress through three increasingly challenging levels.
 
